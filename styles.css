@@ -1,0 +1,82 @@
+/* Bullet Journal markers: [>] migrated, [<] scheduled, [-] dropped.
+   Obsidian draws any non-space marker as a checked box; these rules give each its own glyph
+   in reading view (li/input[data-task]) and live preview (.HyperMD-task-line[data-task]). */
+
+body {
+  --bujo-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+  --bujo-arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5'/%3E%3Cpath d='m12 19-7-7 7-7'/%3E%3C/svg%3E");
+  --bujo-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+/* The box itself: no accent fill, so none of them reads as "done". */
+input.task-list-item-checkbox[data-task=">"]:checked,
+input.task-list-item-checkbox[data-task="<"]:checked,
+input.task-list-item-checkbox[data-task="-"]:checked,
+li[data-task=">"] > input.task-list-item-checkbox:checked,
+li[data-task="<"] > input.task-list-item-checkbox:checked,
+li[data-task="-"] > input.task-list-item-checkbox:checked,
+.HyperMD-task-line[data-task=">"] input.task-list-item-checkbox:checked,
+.HyperMD-task-line[data-task="<"] input.task-list-item-checkbox:checked,
+.HyperMD-task-line[data-task="-"] input.task-list-item-checkbox:checked {
+  background-color: transparent;
+  border-color: var(--text-muted);
+}
+
+/* The glyph. */
+input.task-list-item-checkbox[data-task=">"]:checked::after,
+li[data-task=">"] > input.task-list-item-checkbox:checked::after,
+.HyperMD-task-line[data-task=">"] input.task-list-item-checkbox:checked::after {
+  -webkit-mask-image: var(--bujo-arrow-right);
+  mask-image: var(--bujo-arrow-right);
+}
+input.task-list-item-checkbox[data-task="<"]:checked::after,
+li[data-task="<"] > input.task-list-item-checkbox:checked::after,
+.HyperMD-task-line[data-task="<"] input.task-list-item-checkbox:checked::after {
+  -webkit-mask-image: var(--bujo-arrow-left);
+  mask-image: var(--bujo-arrow-left);
+}
+input.task-list-item-checkbox[data-task="-"]:checked::after,
+li[data-task="-"] > input.task-list-item-checkbox:checked::after,
+.HyperMD-task-line[data-task="-"] input.task-list-item-checkbox:checked::after {
+  -webkit-mask-image: var(--bujo-dash);
+  mask-image: var(--bujo-dash);
+}
+input.task-list-item-checkbox[data-task=">"]:checked::after,
+input.task-list-item-checkbox[data-task="<"]:checked::after,
+input.task-list-item-checkbox[data-task="-"]:checked::after,
+li[data-task=">"] > input.task-list-item-checkbox:checked::after,
+li[data-task="<"] > input.task-list-item-checkbox:checked::after,
+li[data-task="-"] > input.task-list-item-checkbox:checked::after,
+.HyperMD-task-line[data-task=">"] input.task-list-item-checkbox:checked::after,
+.HyperMD-task-line[data-task="<"] input.task-list-item-checkbox:checked::after,
+.HyperMD-task-line[data-task="-"] input.task-list-item-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 80%;
+  mask-size: 80%;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background-color: var(--text-muted);
+}
+
+/* Text: migrated and scheduled are not struck through; dropped is struck and muted. */
+.markdown-rendered li[data-task=">"].is-checked,
+.markdown-rendered li[data-task="<"].is-checked,
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task=">"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="<"] {
+  text-decoration: none;
+  color: var(--text-normal);
+}
+.markdown-rendered li[data-task="-"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] {
+  text-decoration: line-through;
+  color: var(--text-faint);
+}
+
+/* Settings tab: invalid start date. */
+input.bujo-invalid {
+  border-color: var(--text-error);
+}
