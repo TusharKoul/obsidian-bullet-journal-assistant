@@ -45,7 +45,7 @@ Run phases in order. Each phase ends with `npm test` and `npm run build` green, 
 - No "carry everything" bulk action. Every unresolved task gets an individual decision.
 - The plugin never writes above `## Carried over` in a daily note, apart from the template render at creation.
 - Nothing is ever deleted from a source note. Source lines only change marker, revisit or ID.
-- Default paths: `Journal/Daily`, `Journal/Monthly` (files `YYYY-MM.md`), `Journal/Future Log.md`, `Projects`, `Journal/Templates`. Daily filename format `YYYY-MM-DD`. Title format `dddd, D MMMM YYYY`. Revisit delay 7 days. Project tasks headings `Tasks`, `Todos` (case-insensitive).
+- Default paths: `Journal/Daily`, `Journal/Monthly` (files `YYYY-MM.md`), `Journal/Future Log.md`, `Projects`, `Journal/Templates`. Daily filename format `YYYY-MM-DD`. Title format `dddd, D MMMM YYYY`. Revisit delay 7 days. Project tasks headings `Tasks`, `Task`, `Todos`, `Todo` (case-insensitive, so `TODO` and `TASKS` match).
 
 ## Decisions made in this plan (builder's latitude, §12)
 
@@ -136,3 +136,7 @@ src/plugin/ main.ts settings.ts settingsModel.ts dates.ts vault.ts templates.ts 
 tests/core/*.test.ts  tests/plugin/settingsModel.test.ts  tests/support/momentFormatter.ts  tests/support/ctx.ts
 test-vault/                         # manual-test vault; fixtures committed, plugin build ignored
 ```
+
+## Backlog (not yet in a phase)
+
+- [ ] **Make the "Open today" ribbon button easy to tell apart from Obsidian's core Daily notes button.** Found in the phase 2 manual check: the two calendar icons sit side by side, and clicking the core one created `2026-11-21.md` at the vault root instead of in `Journal/Daily/`. Ideas: a different icon (for example `notebook-pen` instead of `calendar-check`), a tooltip that names the plugin ("Bullet Journal: open today"), and a one-time Notice when the core Daily notes plugin is on and its folder differs from ours. Code: `src/plugin/main.ts` (`addRibbonIcon`). Fits as a small task at the start of phase 3.

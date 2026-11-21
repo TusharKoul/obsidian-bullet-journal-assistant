@@ -18,7 +18,7 @@ test('defaults are not shared between merges', () => {
   a.templateOverrides.daily = 'x';
   a.projectTasksHeadings.push('y');
   expect(DEFAULT_SETTINGS.templateOverrides.daily).toBe('');
-  expect(DEFAULT_SETTINGS.projectTasksHeadings).toEqual(['Tasks', 'Todos']);
+  expect(DEFAULT_SETTINGS.projectTasksHeadings).toEqual(['Tasks', 'Task', 'Todos', 'Todo']);
 });
 test('resolveTemplatePath', () => {
   expect(resolveTemplatePath('', 'Journal/Templates')).toBeNull();

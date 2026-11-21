@@ -114,7 +114,7 @@ test('records chain', () => {
 
 **Files:**
 - Modify: `src/core/migrate.ts`
-- Create: `tests/support/ctx.ts`: `ctx(over?: { monthly?: string; future?: string; tasksHeadings?: string[]; index?: TaskIndex }): MigrationContext`, with defaults `M/2026-11.md`, `J/Future Log.md`, `['Tasks','Todos']`, an empty `TaskIndex`, `newId = createIdSource(new Set(), () => 0)` and `createContent` set to the rendered default templates. Phases 4 and 5 reuse it.
+- Create: `tests/support/ctx.ts`: `ctx(over?: { monthly?: string; future?: string; tasksHeadings?: string[]; index?: TaskIndex }): MigrationContext`, with defaults `M/2026-11.md`, `J/Future Log.md`, `['Tasks','Task','Todos','Todo']`, an empty `TaskIndex`, `newId = createIdSource(new Set(), () => 0)` and `createContent` set to the rendered default templates. Phases 4 and 5 reuse it.
 - Test: `tests/core/migrate.test.ts`
 
 **Interfaces:**
