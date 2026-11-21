@@ -24,7 +24,7 @@
 | 6 | `…-06-completion-sync.md` | sync hand-ticked `[ ]`↔`[x]` across copies |
 | 7 | `…-07-import.md` | import old notes into the daily review |
 
-Run phases in order. Each phase ends with `npm test` and `npm run build` green (`build` runs `biome lint` first), plus a manual check in `test-vault/`.
+Run phases in order. Each phase ends with `npm test` and `npm run build` green (`build` runs `npm run lint` first), plus a manual check in `test-vault/`.
 
 **How this differs from the suggested phasing, and why:**
 - **The ID index moved from phase 6 to phase 3.** The daily review already needs it to remove duplicates, to show "migrated N times", and to apply Done/Drop to every copy (§8, §8a). Phase 6 keeps only the watcher.
@@ -35,7 +35,7 @@ Run phases in order. Each phase ends with `npm test` and `npm run build` green (
 ## Global Constraints
 
 - Desktop only: `manifest.json` `"isDesktopOnly": true`, `"minAppVersion": "1.4.0"`, `"id": "bullet-journal-assistant"`, `"name": "Bullet Journal Assistant"`.
-- `src/core/**` must never import `obsidian` (enforced by Biome `style/noRestrictedImports` in a `src/core/**` override in `biome.json`; `npm run lint`, also run by `npm run build`).
+- `src/core/**` must never import `obsidian` (or `obsidian/*`), `moment`, or anything under `src/plugin` (enforced by Biome `style/noRestrictedImports` in a `src/core/**` override in `biome.json`; `npm run lint`, also run by `npm run build`; lint fails on warnings).
 - No network calls anywhere.
 - Plain markdown only. Never write anything that needs the plugin to read.
 - Edits are targeted and atomic. Every write goes through `vault.process(file, c => applyOps(c, ops))` (or `vault.create` for new files). Never rewrite a whole file from a stale snapshot. Lines are matched by ID, or by line plus expected text. Never by line number alone.

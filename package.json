@@ -7,8 +7,8 @@
   "type": "module",
   "scripts": {
     "dev": "node esbuild.config.mjs",
-    "lint": "biome lint",
-    "build": "biome lint && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "lint": "biome lint --error-on-warnings",
+    "build": "npm run lint && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
     "test": "vitest run",
     "install-vault": "node scripts/install.mjs"
   },

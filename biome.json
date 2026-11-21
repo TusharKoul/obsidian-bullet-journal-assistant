@@ -1,19 +1,37 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!main.js", "!test-vault"] },
-  "formatter": { "enabled": false },
-  "assist": { "enabled": false },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!main.js",
+      "!test-vault"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "style": { "noNonNullAssertion": "off" }
+      "style": {
+        "noNonNullAssertion": "off"
+      }
     }
   },
   "overrides": [
     {
-      "includes": ["src/core/**"],
+      "includes": [
+        "src/core/**"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -21,8 +39,24 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "obsidian": "src/core must never import obsidian (spec §3, core/plugin split). Put Obsidian-specific code in src/plugin."
-                }
+                  "obsidian": "src/core must never import obsidian (spec §3, core/plugin split). Put Obsidian-specific code in src/plugin.",
+                  "moment": "src/core must not import moment (spec §12): take an injected DateFormatter; the plugin uses Obsidian's bundled moment."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "obsidian/*"
+                    ],
+                    "message": "src/core must never import obsidian or its subpaths (spec §3, core/plugin split)."
+                  },
+                  {
+                    "group": [
+                      "**/plugin",
+                      "**/plugin/**"
+                    ],
+                    "message": "src/core must not import from src/plugin; it would pull obsidian into core (spec §3)."
+                  }
+                ]
               }
             }
           }

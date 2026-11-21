@@ -24,7 +24,7 @@
 - Test: none (the boundary is a lint rule, not a test)
 
 **Interfaces:**
-- Produces: npm scripts `dev` (esbuild watch), `lint` (`biome lint`), `build` (`biome lint && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production`), `test` (`vitest run`), `install-vault` (`node scripts/install.mjs [vaultPath]`, default `test-vault`). `src/plugin/main.ts` default-exports `class BulletJournalPlugin extends Plugin` with an empty `onload()`.
+- Produces: npm scripts `dev` (esbuild watch), `lint` (`biome lint --error-on-warnings`), `build` (`npm run lint && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production`), `test` (`vitest run`), `install-vault` (`node scripts/install.mjs [vaultPath]`, default `test-vault`). `src/plugin/main.ts` default-exports `class BulletJournalPlugin extends Plugin` with an empty `onload()`.
 
 - [ ] **Step 1: Create package.json, tsconfig, esbuild config, manifest, versions.json**
 
@@ -32,7 +32,7 @@ Follow the obsidian-sample-plugin layout: entry `src/plugin/main.ts`, output `ma
 
 - [ ] **Step 2: Add `biome.json` with the core boundary rule**
 
-`biome.json`: linter only (formatter and assist off), `preset: "recommended"`, `style.noNonNullAssertion` off (it conflicts with `noUncheckedIndexedAccess`, where `!` is the explicit assertion). An override for `src/core/**` makes `style/noRestrictedImports` an error on path `obsidian`. It catches static, `import type`, bare and dynamic imports, `export … from`, and `require()`; `src/plugin/` is unaffected.
+`biome.json`: linter only (formatter and assist off), `preset: "recommended"`, `style.noNonNullAssertion` off (it conflicts with `noUncheckedIndexedAccess`, where `!` is the explicit assertion). An override for `src/core/**` makes `style/noRestrictedImports` an error on `obsidian`, `obsidian/*`, `moment` (core takes an injected `DateFormatter`, spec §12) and any `**/plugin` path (core importing the plugin would pull `obsidian` in indirectly). It catches static, `import type`, bare and dynamic imports, `export … from`, and `require()`; `src/plugin/` is unaffected. Not caught: type-position `import('obsidian').X` (type-only, erased at build). `--error-on-warnings` makes warn-level recommended rules (unused imports/variables, `any`) fail lint too.
 
 ```json
 {
@@ -46,7 +46,13 @@ Follow the obsidian-sample-plugin layout: entry `src/plugin/main.ts`, output `ma
     "includes": ["src/core/**"],
     "linter": { "rules": { "style": { "noRestrictedImports": {
       "level": "error",
-      "options": { "paths": { "obsidian": "src/core must never import obsidian (spec §3). Put Obsidian-specific code in src/plugin." } }
+      "options": {
+        "paths": { "obsidian": "…spec §3…", "moment": "…spec §12: use the injected DateFormatter…" },
+        "patterns": [
+          { "group": ["obsidian/*"], "message": "…spec §3…" },
+          { "group": ["**/plugin", "**/plugin/**"], "message": "…core must not import src/plugin…" }
+        ]
+      }
     } } } }
   }]
 }
