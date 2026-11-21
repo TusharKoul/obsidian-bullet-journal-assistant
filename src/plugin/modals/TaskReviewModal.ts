@@ -30,12 +30,13 @@ export class TaskReviewModal extends Modal {
   onOpen(): void {
     this.modalEl.addClass('bujo-review');
     this.titleEl.setText(this.heading);
-    this.modalEl.addEventListener('keydown', this.onKey);
+    // On window, in the capture phase: re-rendering removes the focused button, so focus can leave the modal.
+    window.addEventListener('keydown', this.onKey, true);
     this.advance();
   }
 
   onClose(): void {
-    this.modalEl.removeEventListener('keydown', this.onKey);
+    window.removeEventListener('keydown', this.onKey, true);
     this.contentEl.empty();
     if (this.done) return;
     this.done = true;
@@ -76,6 +77,7 @@ export class TaskReviewModal extends Modal {
     const c = this.screen.choices.find((x) => x.key === ev.key.toLowerCase());
     if (!c) return;
     ev.preventDefault();
+    ev.stopPropagation();
     this.select(c);
   };
 

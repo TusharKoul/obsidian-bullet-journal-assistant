@@ -138,6 +138,9 @@ export async function runDailyReview(plugin: BulletJournalPlugin, opts: { candid
             try {
               await commitReview(plugin, session.commitPlan(), opts.ensureToday);
               if (opts.openTodayAfter) await openTodayNote(plugin, today);
+            } catch (err) {
+              console.error('Bullet Journal: committing the review failed', err);
+              new Notice(`Bullet Journal: saving the review failed: ${errText(err)}`);
             } finally {
               resolve();
             }
