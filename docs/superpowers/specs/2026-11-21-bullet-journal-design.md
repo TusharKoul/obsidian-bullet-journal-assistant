@@ -178,7 +178,7 @@ status: active
 
 ## Tasks
 ```
-The name of the tasks heading is a setting. Default: match `Tasks` or `Todos`, case-insensitive.
+The name of the tasks heading is a setting. Default: `Tasks` and `Todos`. Matching ignores case, punctuation, spacing and one trailing "s", so `TODO`, `To-Dos`, `TO DOS`, `Task` and `✅ Tasks` all match.
 
 ## 8. Daily flow: "Open today"
 
@@ -279,3 +279,4 @@ Left to the builder:
 - Section 8a was simplified to match: there's no longer a routine monthly-log copy of a project task.
 - Monthly review "this month" (group 1) and future-log pull-ins (group 3) get no revisit date up front. A new required group 4, "Schedule this month", sets one for each, defaulting to today plus the revisit delay.
 - Monthly template tokens `{{tasks}}`, `{{projects}}` and `{{future}}` are now listed in section 7.
+- Heading names are matched loosely: case, punctuation, spacing and one trailing "s" are ignored (`headingKey` in `core/edits.ts`). The default `Tasks`, `Todos` therefore also matches `TODO`, `To-Dos`, `TASK` and similar.
