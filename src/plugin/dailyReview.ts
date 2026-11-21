@@ -6,7 +6,7 @@ import {
 } from '../core';
 import { momentFormatter, todayIso } from './dates';
 import type BulletJournalPlugin from './main';
-import { TaskReviewModal, type ReviewChoice, type ReviewScreen } from './modals/TaskReviewModal';
+import { TaskReviewModal, type ReviewOption, type ReviewRow } from './modals/TaskReviewModal';
 import { loadTemplate } from './templates';
 
 export type CommitPlan = ReturnType<ReviewSession['commitPlan']>;
@@ -56,26 +56,22 @@ async function migrationContext(plugin: BulletJournalPlugin, today: string): Pro
   };
 }
 
-function screenFor(plugin: BulletJournalPlugin, session: ReviewSession, today: string): ReviewScreen | null {
-  const c = session.current;
-  if (!c) return null;
-  const { index, total } = session.position;
+function rowFor(plugin: BulletJournalPlugin, c: Candidate, today: string): ReviewRow {
   const n = c.id === undefined ? 0 : migrationCount(plugin.indexService.index.copiesOf(c.id));
-  const month = monthOf(today);
-  const months = Array.from({ length: 12 }, (_, k) => addMonths(month, k + 1));
-  const choices: ReviewChoice[] = [
-    { id: 'today', key: 't', label: 'Today' },
-    { id: 'month', key: 'm', label: 'This month', picker: { kind: 'date', initial: addDays(today, plugin.settings.revisitDelayDays) } },
-    { id: 'future', key: 'f', label: 'Future', picker: { kind: 'month', initial: months[0]!, months } },
-    { id: 'done', key: 'd', label: 'Done' },
-    { id: 'drop', key: 'x', label: 'Drop' },
-    { id: 'skip', key: 's', label: 'Skip' },
+  const next = addMonths(monthOf(today), 1);
+  const options: ReviewOption[] = [
+    { id: 'skip', label: 'Skip for now' },
+    { id: 'today', label: 'Today' },
+    { id: 'month', label: 'This month', picker: { kind: 'date', initial: addDays(today, plugin.settings.revisitDelayDays), min: today } },
+    { id: 'future', label: 'Future', picker: { kind: 'month', initial: next, min: next } },
+    { id: 'done', label: 'Done' },
+    { id: 'drop', label: 'Drop' },
   ];
   return {
     title: c.chain.length ? `${c.chain.join(' → ')} → ${c.text}` : c.text,
     subtitle: `from ${c.sourceDate}${n > 0 ? ` · migrated ${n}×` : ''}`,
-    progress: `${index + 1} of ${total}`,
-    choices,
+    options,
+    initial: 'skip',
   };
 }
 
@@ -120,33 +116,29 @@ export async function runDailyReview(plugin: BulletJournalPlugin, opts: { candid
     }
     const session = new ReviewSession(candidates, contents, await migrationContext(plugin, today));
     await new Promise<void>((resolve) => {
-      new TaskReviewModal(
-        plugin.app,
-        'Review unresolved tasks',
-        () => screenFor(plugin, session, today),
-        (choiceId, value) => {
-          const cand = session.current;
+      new TaskReviewModal(plugin.app, 'Review unresolved tasks', candidates.map((c) => rowFor(plugin, c, today)), (picks) => {
+        void (async () => {
           try {
-            session.decide(toDecision(choiceId, value));
-          } catch (err) {
-            if (!(err instanceof EditConflictError)) console.error('Bullet Journal: planning failed', err);
-            new Notice(`Bullet Journal: couldn't update ${cand?.path ?? 'the note'}: it changed during the review. That task stays open.`);
-          }
-        },
-        () => {
-          void (async () => {
-            try {
-              await commitReview(plugin, session.commitPlan(), opts.ensureToday);
-              if (opts.openTodayAfter) await openTodayNote(plugin, today);
-            } catch (err) {
-              console.error('Bullet Journal: committing the review failed', err);
-              new Notice(`Bullet Journal: saving the review failed: ${errText(err)}`);
-            } finally {
-              resolve();
+            // Dismissed: nothing is decided, so every task stays open. Today's note is still created when asked for.
+            for (const p of picks ?? []) {
+              const cand = session.current;
+              try {
+                session.decide(toDecision(p.id, p.value));
+              } catch (err) {
+                if (!(err instanceof EditConflictError)) console.error('Bullet Journal: planning failed', err);
+                new Notice(`Bullet Journal: couldn't update ${cand?.path ?? 'the note'}: it changed during the review. That task stays open.`);
+              }
             }
-          })();
-        },
-      ).open();
+            await commitReview(plugin, session.commitPlan(), opts.ensureToday);
+            if (opts.openTodayAfter) await openTodayNote(plugin, today);
+          } catch (err) {
+            console.error('Bullet Journal: committing the review failed', err);
+            new Notice(`Bullet Journal: saving the review failed: ${errText(err)}`);
+          } finally {
+            resolve();
+          }
+        })();
+      }).open();
     });
   } catch (err) {
     console.error('Bullet Journal: daily review failed', err);

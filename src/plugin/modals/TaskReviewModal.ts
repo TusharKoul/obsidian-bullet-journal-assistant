@@ -1,139 +1,91 @@
 import { App, Modal } from 'obsidian';
-import { monthOf } from '../../core';
-import { todayIso } from '../dates';
 
-export interface ReviewChoice { id: string; key: string; label: string; picker?: { kind: 'date' | 'month'; initial: string; months?: string[] } }
-export interface ReviewScreen { title: string; subtitle: string; progress: string; choices: ReviewChoice[] }
+export interface ReviewOption { id: string; label: string; picker?: { kind: 'date' | 'month'; initial: string; min: string } }
+export interface ReviewRow { title: string; subtitle: string; options: ReviewOption[]; initial: string }
+export interface ReviewPick { id: string; value?: string }
 
 const MONTH_RE = /^\d{4}-\d{2}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+interface RowState { option: ReviewOption; value?: string; error: HTMLElement; valueEl: HTMLElement }
+
 /**
- * Shows one task per screen. `next()` gives the screen to show, or null when the review is over.
- * `onDone` runs exactly once, from onClose, so closing with Esc commits what was decided.
+ * Lists every task at once, each with a dropdown for its fate. Apply hands back one pick per row, in row order.
+ * `onDone` runs exactly once, from onClose: with the picks after Apply, or null if the modal was dismissed.
  */
 export class TaskReviewModal extends Modal {
-  private screen: ReviewScreen | null = null;
-  private picking: ReviewChoice | null = null;
+  private states: RowState[] = [];
+  private result: ReviewPick[] | null = null;
   private done = false;
 
-  constructor(
-    app: App,
-    private heading: string,
-    private next: () => ReviewScreen | null,
-    private choose: (choiceId: string, value?: string) => void,
-    private onDone: () => void,
-  ) {
+  constructor(app: App, private heading: string, private rows: ReviewRow[], private onDone: (picks: ReviewPick[] | null) => void) {
     super(app);
   }
 
   onOpen(): void {
     this.modalEl.addClass('bujo-review');
     this.titleEl.setText(this.heading);
-    // On window, in the capture phase: re-rendering removes the focused button, so focus can leave the modal.
-    window.addEventListener('keydown', this.onKey, true);
-    this.advance();
+    const el = this.contentEl;
+    el.createDiv({ cls: 'bujo-review-progress', text: `${this.rows.length} unresolved ${this.rows.length === 1 ? 'task' : 'tasks'}` });
+    const list = el.createDiv({ cls: 'bujo-review-list' });
+    this.states = this.rows.map((r) => this.renderRow(list.createDiv({ cls: 'bujo-review-row' }), r));
+    const footer = el.createDiv({ cls: 'bujo-review-footer' });
+    footer.createEl('button', { text: 'Cancel' }).addEventListener('click', () => this.close());
+    footer.createEl('button', { cls: 'mod-cta', text: 'Apply' }).addEventListener('click', () => this.apply());
   }
 
   onClose(): void {
-    window.removeEventListener('keydown', this.onKey, true);
     this.contentEl.empty();
     if (this.done) return;
     this.done = true;
-    this.onDone();
+    this.onDone(this.result);
   }
 
-  private advance(): void {
-    this.picking = null;
-    this.screen = this.next();
-    if (!this.screen) {
-      this.close();
-      return;
-    }
-    this.render();
-  }
-
-  private pick(c: ReviewChoice, value?: string): void {
-    try {
-      this.choose(c.id, value);
-    } finally {
-      this.advance();
-    }
-  }
-
-  private select(c: ReviewChoice): void {
-    if (c.picker) {
-      this.picking = c;
-      this.render();
-    } else {
-      this.pick(c);
-    }
-  }
-
-  private onKey = (ev: KeyboardEvent): void => {
-    if (!this.screen || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    const t = ev.target as HTMLElement | null;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return; // Enter is handled on the field
-    const c = this.screen.choices.find((x) => x.key === ev.key.toLowerCase());
-    if (!c) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    this.select(c);
-  };
-
-  private render(): void {
-    const s = this.screen!;
-    const el = this.contentEl;
-    el.empty();
-    el.createDiv({ cls: 'bujo-review-progress', text: s.progress });
-    el.createDiv({ cls: 'bujo-review-title', text: s.title });
-    el.createDiv({ cls: 'bujo-review-subtitle', text: s.subtitle });
-    const row = el.createDiv({ cls: 'bujo-review-choices' });
-    for (const c of s.choices) {
-      const b = row.createEl('button', { cls: c === this.picking ? 'mod-cta' : '' });
-      b.createEl('kbd', { text: c.key });
-      b.appendText(` ${c.label}`);
-      b.addEventListener('click', () => this.select(c));
-    }
-    if (this.picking) this.renderPicker(el.createDiv({ cls: 'bujo-review-picker' }), this.picking);
-  }
-
-  private renderPicker(el: HTMLElement, c: ReviewChoice): void {
-    const p = c.picker!;
-    const error = el.createDiv({ cls: 'bujo-review-error' });
-    let read: () => string | null;
-    let focus: HTMLElement;
-    if (p.kind === 'date') {
-      const input = el.createEl('input', { type: 'date', value: p.initial });
-      read = () => (DATE_RE.test(input.value) ? input.value : null);
-      focus = input;
-    } else {
-      const current = monthOf(todayIso());
-      const sel = el.createEl('select');
-      for (const m of p.months ?? []) sel.createEl('option', { value: m, text: m });
-      sel.value = p.initial;
-      const text = el.createEl('input', { type: 'text', placeholder: 'or type YYYY-MM' });
-      read = () => {
-        const v = text.value.trim() || sel.value;
-        return MONTH_RE.test(v) && v > current ? v : null;
-      };
-      focus = sel;
-    }
-    const confirm = () => {
-      const v = read();
-      if (v === null) {
-        error.setText(p.kind === 'date' ? 'Pick a date.' : 'Enter a month after this one, as YYYY-MM.');
-        return;
-      }
-      this.pick(c, v);
+  private renderRow(el: HTMLElement, r: ReviewRow): RowState {
+    const text = el.createDiv({ cls: 'bujo-review-text' });
+    text.createDiv({ cls: 'bujo-review-title', text: r.title });
+    text.createDiv({ cls: 'bujo-review-subtitle', text: r.subtitle });
+    const controls = el.createDiv({ cls: 'bujo-review-controls' });
+    const sel = controls.createEl('select', { cls: 'dropdown' });
+    for (const o of r.options) sel.createEl('option', { value: o.id, text: o.label });
+    sel.value = r.initial;
+    const st: RowState = {
+      option: r.options.find((o) => o.id === r.initial) ?? r.options[0]!,
+      valueEl: controls.createDiv({ cls: 'bujo-review-value' }),
+      error: el.createDiv({ cls: 'bujo-review-error' }),
     };
-    el.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'Enter') return;
-      ev.preventDefault();
-      confirm();
+    const show = () => {
+      st.valueEl.empty();
+      st.error.setText('');
+      const p = st.option.picker;
+      st.value = p?.initial;
+      if (!p) return;
+      const input = st.valueEl.createEl('input', { type: p.kind, value: p.initial, attr: { min: p.min } });
+      input.addEventListener('input', () => {
+        st.value = input.value;
+        st.error.setText('');
+      });
+    };
+    sel.addEventListener('change', () => {
+      st.option = r.options.find((o) => o.id === sel.value)!;
+      show();
     });
-    el.createEl('button', { cls: 'mod-cta', text: 'Confirm' }).addEventListener('click', confirm);
-    el.prepend(error);
-    focus.focus();
+    show();
+    return st;
+  }
+
+  private apply(): void {
+    let ok = true;
+    for (const st of this.states) {
+      const p = st.option.picker;
+      if (!p) continue;
+      const v = st.value ?? '';
+      const valid = p.kind === 'date' ? DATE_RE.test(v) : MONTH_RE.test(v) && v >= p.min;
+      st.error.setText(valid ? '' : p.kind === 'date' ? 'Pick a date.' : 'Pick a month after this one.');
+      ok &&= valid;
+    }
+    if (!ok) return;
+    this.result = this.states.map((st) => (st.option.picker ? { id: st.option.id, value: st.value } : { id: st.option.id }));
+    this.close();
   }
 }
