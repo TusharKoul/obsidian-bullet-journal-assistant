@@ -1,0 +1,24 @@
+{
+  "name": "obsidian-bullet-journal-assistant",
+  "version": "0.1.0",
+  "description": "Bullet Journal workflow for Obsidian: daily notes, guided migration, future log, projects and completion sync.",
+  "main": "main.js",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "vitest run",
+    "install-vault": "node scripts/install.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "moment": "^2.31.0",
+    "obsidian": "^1.14.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  }
+}
