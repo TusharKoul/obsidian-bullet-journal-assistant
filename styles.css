@@ -80,3 +80,40 @@ li[data-task="-"] > input.task-list-item-checkbox:checked::after,
 input.bujo-invalid {
   border-color: var(--text-error);
 }
+
+/* Task review modal. */
+.bujo-review .bujo-review-progress {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.bujo-review .bujo-review-title {
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+  margin: var(--size-4-2) 0 var(--size-4-1);
+}
+.bujo-review .bujo-review-subtitle {
+  color: var(--text-muted);
+  margin-bottom: var(--size-4-4);
+}
+.bujo-review .bujo-review-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+.bujo-review .bujo-review-choices kbd {
+  margin-right: var(--size-2-1);
+}
+.bujo-review .bujo-review-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-4);
+}
+.bujo-review .bujo-review-error {
+  flex-basis: 100%;
+  color: var(--text-error);
+}
+.bujo-review .bujo-review-error:empty {
+  display: none;
+}
