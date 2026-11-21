@@ -8,3 +8,8 @@ export * from './template';
 export * from './defaults';
 export * from './edits';
 export * from './paths';
+export * from './migrate';
+export * from './taskIndex';
+export * from './collect';
+export * from './carried';
+export * from './session';

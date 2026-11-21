@@ -80,3 +80,61 @@ li[data-task="-"] > input.task-list-item-checkbox:checked::after,
 input.bujo-invalid {
   border-color: var(--text-error);
 }
+
+/* Block IDs (^t7k2m): reading view already hides them. In Live Preview, hide them except on the line
+   being edited, so they're out of the way but you can still see (and avoid deleting) them while typing. */
+.markdown-source-view.is-live-preview .cm-line:not(.cm-active) .cm-blockid {
+  display: none;
+}
+
+/* Task review modal. */
+.bujo-review .bujo-review-progress {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  margin-bottom: var(--size-4-2);
+}
+.bujo-review .bujo-review-list {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.bujo-review .bujo-review-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-4);
+  padding: var(--size-4-2) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.bujo-review .bujo-review-text {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+.bujo-review .bujo-review-title {
+  font-weight: var(--font-semibold);
+}
+.bujo-review .bujo-review-subtitle {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.bujo-review .bujo-review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+.bujo-review .bujo-review-value:empty {
+  display: none;
+}
+.bujo-review .bujo-review-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-4);
+}
+.bujo-review .bujo-review-error {
+  flex-basis: 100%;
+  color: var(--text-error);
+  font-size: var(--font-ui-smaller);
+}
+.bujo-review .bujo-review-error:empty {
+  display: none;
+}

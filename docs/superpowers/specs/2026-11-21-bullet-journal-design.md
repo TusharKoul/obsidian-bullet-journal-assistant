@@ -191,7 +191,7 @@ This is a ribbon button and a command.
    - every `[ ]` task in the current monthly log whose `revisit` date is today or earlier.
 
    Notes written before the start date are history and are never scanned automatically (see "Import old notes" below).
-4. If there are any, open the **daily review** modal: one task per screen, showing its project (e.g. "Project Abacus → task 1"), the date it came from, and how many times it has been migrated before (counted from earlier copies with the same ID). Choices, each with a single-key shortcut:
+4. If there are any, open the **daily review** modal: every task at once, one row each, showing its project (e.g. "Project Abacus → task 1"), the date it came from, and how many times it has been migrated before (counted from earlier copies with the same ID). Each row has a dropdown, defaulting to **Skip for now**; choices that need a date or month show an input next to it. **Apply** commits every row. Choices:
    - **Today**: the old line becomes `[>]`. A copy goes under `## Carried over` in today's note, nested under the same project link.
    - **This month**: not shown for project tasks (use **Park in project**). The user picks a revisit date, defaulting to one week from today (setting) and editable in the modal. The old line becomes `[>]`. A copy with `[revisit:: date]` goes into the current monthly log's `## Tasks`, under its project link.
      - If the task is already in the monthly log (it came back on its revisit date), the plugin doesn't add a second copy. It just changes that line's revisit date.
@@ -201,7 +201,7 @@ This is a ribbon button and a command.
    - **Drop**: old line becomes `[-]`.
    - **Skip for now**: no change. The task comes up again next time.
 5. Create today's note from the template, with the carried tasks rendered at `{{carried}}`, and open it.
-6. Closing the modal early creates the note with whatever was decided so far. Undecided tasks stay `[ ]` in their original notes and come up again next time.
+6. Dismissing the modal without **Apply** changes no tasks, but still creates and opens today's note. Every task stays `[ ]` in its original note and comes up again next time.
 
 A separate "Review unresolved tasks" command runs step 4 at any time.
 
