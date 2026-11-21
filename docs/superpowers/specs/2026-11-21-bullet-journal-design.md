@@ -1,4 +1,4 @@
-# Obsidian Bullet Journal — Design
+# Obsidian Bullet Journal Assistant — Design
 
 Date: 2026-11-21
 Status: Draft, awaiting approval
