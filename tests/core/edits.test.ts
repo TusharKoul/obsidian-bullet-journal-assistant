@@ -1,4 +1,4 @@
-import { applyOps, EditConflictError } from '../../src/core/edits';
+import { applyOps, EditConflictError, headingKey } from '../../src/core/edits';
 
 test('replaceLine by id finds a moved line', () =>
   expect(applyOps('x\n- [ ] a ^t1111\n', [{ kind: 'replaceLine', id: 't1111', line: 0, expect: '- [ ] a ^t1111', text: '- [>] a ^t1111' }]))
@@ -49,3 +49,12 @@ test('preserves CRLF and missing final newline', () =>
 test('insertItems on an empty file', () =>
   expect(applyOps('', [{ kind: 'insertItems', headings: ['Tasks'], createHeading: 'Tasks', chain: [], lines: ['- [ ] a ^t1'] }]))
     .toBe('## Tasks\n- [ ] a ^t1\n'));
+test('headingKey ignores case, punctuation, spacing and one trailing s', () => {
+  for (const h of ['To-Dos', 'TO DOS', 'todo', 'ToDo:', '✅ Todos', 'to_do']) expect(headingKey(h)).toBe('todo');
+  for (const h of ['TASKS', 'Task', 'tasks ']) expect(headingKey(h)).toBe('task');
+  expect(headingKey('2027-01')).not.toBe(headingKey('2027-02'));
+  expect(headingKey('Tasks done')).not.toBe(headingKey('Tasks'));
+});
+test('insertItems matches heading variants', () =>
+  expect(applyOps('# P\n## TO-DOS\n- [ ] x ^t1\n\n## Notes\n', [{ kind: 'insertItems', headings: ['Tasks', 'Todos'], createHeading: 'Tasks', chain: [], lines: ['- [ ] y ^t2'] }]))
+    .toBe('# P\n## TO-DOS\n- [ ] x ^t1\n- [ ] y ^t2\n\n## Notes\n'));

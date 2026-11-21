@@ -76,7 +76,7 @@ test('previous-month choices (spec §9 group 1)', () => {
 ```ts
 const page = '---\ntype: project\n---\n# Abacus\n\n## todos\n- [ ] old ^t1111\n\n## Notes\nx\n';
 test('appends under the tasks heading, matched case-insensitively', () => {
-  const p = planMigration(src, projCand, { kind: 'park' }, ctx({ tasksHeadings: ['Tasks', 'Task', 'Todos', 'Todo'] }));
+  const p = planMigration(src, projCand, { kind: 'park' }, ctx({ tasksHeadings: ['Tasks', 'Todos'] }));
   expect(p.edits[0]!.path).toBe('Projects/Project Abacus/Project Abacus.md');
   expect(applyOps(page, p.edits[0]!.ops)).toBe('---\ntype: project\n---\n# Abacus\n\n## todos\n- [ ] old ^t1111\n- [ ] task 1 ^t0000\n\t- [ ] sub open ^t0001\n\n## Notes\nx\n');
   expect(p.edits[1]!.path).toBe(projCand.path);

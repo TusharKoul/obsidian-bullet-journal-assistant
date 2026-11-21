@@ -30,7 +30,7 @@ export const DEFAULT_SETTINGS: BujoSettings = Object.freeze({
   dailyFilenameFormat: 'YYYY-MM-DD',
   titleDateFormat: 'dddd, D MMMM YYYY',
   templateOverrides: Object.freeze({ daily: '', monthly: '', future: '', project: '' }),
-  projectTasksHeadings: Object.freeze(['Tasks', 'Task', 'Todos', 'Todo']) as unknown as string[],
+  projectTasksHeadings: Object.freeze(['Tasks', 'Todos']) as unknown as string[],
   revisitDelayDays: 7,
   startDate: null,
   importDateFormats: Object.freeze(['YYYY-MM-DD']) as unknown as string[],

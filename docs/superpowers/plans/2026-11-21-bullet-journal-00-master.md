@@ -45,7 +45,7 @@ Run phases in order. Each phase ends with `npm test` and `npm run build` green, 
 - No "carry everything" bulk action. Every unresolved task gets an individual decision.
 - The plugin never writes above `## Carried over` in a daily note, apart from the template render at creation.
 - Nothing is ever deleted from a source note. Source lines only change marker, revisit or ID.
-- Default paths: `Journal/Daily`, `Journal/Monthly` (files `YYYY-MM.md`), `Journal/Future Log.md`, `Projects`, `Journal/Templates`. Daily filename format `YYYY-MM-DD`. Title format `dddd, D MMMM YYYY`. Revisit delay 7 days. Project tasks headings `Tasks`, `Task`, `Todos`, `Todo` (case-insensitive, so `TODO` and `TASKS` match).
+- Default paths: `Journal/Daily`, `Journal/Monthly` (files `YYYY-MM.md`), `Journal/Future Log.md`, `Projects`, `Journal/Templates`. Daily filename format `YYYY-MM-DD`. Title format `dddd, D MMMM YYYY`. Revisit delay 7 days. Project tasks headings `Tasks`, `Todos`, matched loosely by `headingKey` (case, punctuation, spacing and a trailing "s" are ignored, so `TODO`, `To-Dos` and `TASK` match).
 
 ## Decisions made in this plan (builder's latitude, §12)
 

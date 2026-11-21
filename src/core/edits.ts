@@ -84,10 +84,19 @@ function appendHeading(lines: string[], text: string): number {
   return lines.length - 1;
 }
 
+/**
+ * Comparison key for heading names: lowercase, letters and digits only, one
+ * trailing "s" dropped. So "To-Dos", "TO DOS", "todo:" and "✅ Todos" all match
+ * "Todos", while "2027-01" and "2027-02" stay distinct.
+ */
+export function headingKey(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/s$/, '');
+}
+
 function insertItems(lines: string[], note: ParsedNote, op: Extract<EditOp, { kind: 'insertItems' }>): void {
-  const wanted = op.headings.map(h => h.toLowerCase());
+  const wanted = op.headings.map(headingKey);
   const unit = indentUnit(note);
-  const heading = note.headings.find(h => wanted.includes(h.text.toLowerCase()));
+  const heading = note.headings.find(h => wanted.includes(headingKey(h.text)));
   let start: number;
   let end: number;
   if (heading) {
