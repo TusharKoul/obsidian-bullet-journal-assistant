@@ -8,7 +8,7 @@
 
 **Architecture:** Obsidian sample-plugin toolchain (esbuild → `main.js` at repo root). Everything in `src/core/` is pure and tested with vitest.
 
-**Tech Stack:** TypeScript ^5.9.3, esbuild ^0.28.2, vitest ^5.1.1, obsidian ^1.14.4 (types), moment ^2.31.0 (dev), builtin-modules ^5.5.0, @types/node ^22.
+**Tech Stack:** TypeScript ^5.9.3, esbuild ^0.28.2, vitest ^5.1.1, @biomejs/biome 2.6.8 (exact pin, lint only), obsidian ^1.14.4 (types), moment ^2.31.0 (dev), builtin-modules ^5.5.0, @types/node ^22.
 
 **Spec:** `docs/superpowers/specs/2026-11-21-bullet-journal-design.md` §3, §6, §7, §12.
 
@@ -16,42 +16,49 @@
 
 ---
 
-### Task 1: Repo scaffold and the core boundary guard
+### Task 1: Repo scaffold and the core boundary lint rule
 
 **Files:**
-- Create: `package.json`, `tsconfig.json`, `esbuild.config.mjs`, `vitest.config.ts`, `manifest.json`, `versions.json`, `styles.css` (empty), `src/plugin/main.ts`, `src/core/index.ts`, `scripts/install.mjs`, `test-vault/.obsidian/.gitkeep`, `test-vault/README.md`
+- Create: `package.json`, `tsconfig.json`, `biome.json`, `esbuild.config.mjs`, `vitest.config.ts`, `manifest.json`, `versions.json`, `styles.css` (empty), `src/plugin/main.ts`, `src/core/index.ts`, `scripts/install.mjs`, `test-vault/.obsidian/.gitkeep`, `test-vault/README.md`
 - Modify: `.gitignore` (add `test-vault/.obsidian/plugins/`, `test-vault/.obsidian/workspace*.json`)
-- Test: `tests/core/boundary.test.ts`
+- Test: none (the boundary is a lint rule, not a test)
 
 **Interfaces:**
-- Produces: npm scripts `dev` (esbuild watch), `build` (`tsc -noEmit -skipLibCheck && node esbuild.config.mjs production`), `test` (`vitest run`), `install-vault` (`node scripts/install.mjs [vaultPath]`, default `test-vault`). `src/plugin/main.ts` default-exports `class BulletJournalPlugin extends Plugin` with an empty `onload()`.
+- Produces: npm scripts `dev` (esbuild watch), `lint` (`biome lint`), `build` (`biome lint && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production`), `test` (`vitest run`), `install-vault` (`node scripts/install.mjs [vaultPath]`, default `test-vault`). `src/plugin/main.ts` default-exports `class BulletJournalPlugin extends Plugin` with an empty `onload()`.
 
 - [ ] **Step 1: Create package.json, tsconfig, esbuild config, manifest, versions.json**
 
 Follow the obsidian-sample-plugin layout: entry `src/plugin/main.ts`, output `main.js`, format `cjs`, target `es2018`, with `obsidian`, `electron`, `@codemirror/*`, `@lezer/*` and builtin modules external. `tsconfig`: `strict: true`, `noUncheckedIndexedAccess: true`, `moduleResolution: "bundler"`, `lib: ["DOM","ES2020"]`, `include: ["src","tests"]`. Manifest values come from the master's Global Constraints, with `version: "0.1.0"`. `versions.json`: `{"0.1.0": "1.4.0"}`.
 
-- [ ] **Step 2: Write the boundary test**
+- [ ] **Step 2: Add `biome.json` with the core boundary rule**
 
-```ts
-// tests/core/boundary.test.ts
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-test('core never imports obsidian', () => {
-  const files = readdirSync('src/core', { recursive: true }).map(String).filter(f => f.endsWith('.ts'));
-  expect(files.length).toBeGreaterThan(0);
-  for (const f of files) {
-    expect(readFileSync(join('src/core', f), 'utf8')).not.toMatch(/from\s+['"]obsidian['"]|require\(\s*['"]obsidian['"]\s*\)/);
-  }
-});
+`biome.json`: linter only (formatter and assist off), `preset: "recommended"`, `style.noNonNullAssertion` off (it conflicts with `noUncheckedIndexedAccess`, where `!` is the explicit assertion). An override for `src/core/**` makes `style/noRestrictedImports` an error on path `obsidian`. It catches static, `import type`, bare and dynamic imports, `export … from`, and `require()`; `src/plugin/` is unaffected.
+
+```json
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!main.js", "!test-vault"] },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": { "enabled": true, "rules": { "preset": "recommended", "style": { "noNonNullAssertion": "off" } } },
+  "overrides": [{
+    "includes": ["src/core/**"],
+    "linter": { "rules": { "style": { "noRestrictedImports": {
+      "level": "error",
+      "options": { "paths": { "obsidian": "src/core must never import obsidian (spec §3). Put Obsidian-specific code in src/plugin." } }
+    } } } }
+  }]
+}
 ```
 
-- [ ] **Step 3: Install and run.** `npm install && npm test`. Expected: 1 passing test (`src/core/index.ts` exists as an empty barrel).
+- [ ] **Step 3: Install and lint.** `npm install && npm run lint`. Expected: exit 0 (`src/core/index.ts` exists as an empty barrel). There are no tests yet; `npm test` is first run in Task 2.
 
 - [ ] **Step 4: `scripts/install.mjs`.** It copies `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/bullet-journal-assistant/`, creating the folder if needed. `test-vault/README.md` explains: open `test-vault` as a vault in Obsidian, run `npm run build && npm run install-vault`, then enable the plugin under Community plugins.
 
 - [ ] **Step 5: Verify the build and that the plugin loads.** `npm run build` exits 0 and writes `main.js`. After `npm run install-vault`, enabling the plugin in Obsidian shows no console errors.
 
-- [ ] **Step 6: Commit.** `git add -A && git commit -m "chore: scaffold plugin toolchain and core boundary test"`
+- [ ] **Step 6: Commit.** `git add -A && git commit -m "chore: scaffold plugin toolchain and core boundary lint rule"`
 
 ---
 

@@ -8,7 +8,7 @@
 
 **Architecture:** A single npm package. `src/core/` is pure TypeScript with no `obsidian` imports: parsing, IDs, dates, templates, edit planning, review sessions. Its functions take markdown strings and return `FileEdit[]`. `src/plugin/` is a thin Obsidian shell: settings, commands, modals, vault I/O, event watchers. Edits are applied with `vault.process` through the core `applyOps`.
 
-**Tech Stack:** TypeScript 5.9, esbuild 0.28 (Obsidian sample-plugin layout), vitest 5, `obsidian` 1.14 typings, `moment` 2.31 (dev-only, for tests; the plugin uses Obsidian's bundled `moment`). Node ≥ 20 (dev machine: 24).
+**Tech Stack:** TypeScript 5.9, esbuild 0.28 (Obsidian sample-plugin layout), vitest 5, Biome 2.6 (lint only), `obsidian` 1.14 typings, `moment` 2.31 (dev-only, for tests; the plugin uses Obsidian's bundled `moment`). Node ≥ 20 (dev machine: 24).
 
 **Spec:** `docs/superpowers/specs/2026-11-21-bullet-journal-design.md` (includes the §14 revisions of 2026-11-21). The spec is the source of truth. Don't reopen decisions it records.
 
@@ -24,7 +24,7 @@
 | 6 | `…-06-completion-sync.md` | sync hand-ticked `[ ]`↔`[x]` across copies |
 | 7 | `…-07-import.md` | import old notes into the daily review |
 
-Run phases in order. Each phase ends with `npm test` and `npm run build` green, plus a manual check in `test-vault/`.
+Run phases in order. Each phase ends with `npm test` and `npm run build` green (`build` runs `biome lint` first), plus a manual check in `test-vault/`.
 
 **How this differs from the suggested phasing, and why:**
 - **The ID index moved from phase 6 to phase 3.** The daily review already needs it to remove duplicates, to show "migrated N times", and to apply Done/Drop to every copy (§8, §8a). Phase 6 keeps only the watcher.
@@ -35,7 +35,7 @@ Run phases in order. Each phase ends with `npm test` and `npm run build` green, 
 ## Global Constraints
 
 - Desktop only: `manifest.json` `"isDesktopOnly": true`, `"minAppVersion": "1.4.0"`, `"id": "bullet-journal-assistant"`, `"name": "Bullet Journal Assistant"`.
-- `src/core/**` must never import `obsidian` (enforced by `tests/core/boundary.test.ts`).
+- `src/core/**` must never import `obsidian` (enforced by Biome `style/noRestrictedImports` in a `src/core/**` override in `biome.json`; `npm run lint`, also run by `npm run build`).
 - No network calls anywhere.
 - Plain markdown only. Never write anything that needs the plugin to read.
 - Edits are targeted and atomic. Every write goes through `vault.process(file, c => applyOps(c, ops))` (or `vault.create` for new files). Never rewrite a whole file from a stale snapshot. Lines are matched by ID, or by line plus expected text. Never by line number alone.
@@ -125,7 +125,7 @@ These are the inputs the spec implies but doesn't spell out, ranked by how likel
 ## File Map (end state)
 
 ```
-package.json  tsconfig.json  esbuild.config.mjs  vitest.config.ts  manifest.json  versions.json  styles.css
+package.json  tsconfig.json  biome.json  esbuild.config.mjs  vitest.config.ts  manifest.json  versions.json  styles.css
 scripts/install.mjs                 # copies build into a vault's .obsidian/plugins/bullet-journal-assistant
 src/core/   types.ts dates.ts ids.ts parser.ts taskLine.ts template.ts defaults.ts edits.ts paths.ts
             taskIndex.ts collect.ts migrate.ts carried.ts session.ts projects.ts monthly.ts frontmatter.ts
