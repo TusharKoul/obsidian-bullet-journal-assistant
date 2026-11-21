@@ -51,3 +51,9 @@ test('blank lines keep a list; indented prose does too; unindented prose ends it
   expect(n.items[0]!.children.map(c => c.text)).toEqual(['b', 'c']);
 });
 test('task with no text', () => expect(parseNote('- [ ]').items[0]).toMatchObject({ isTask: true, state: 'open', text: '' }));
+test('a fence line with an info string does not close a code block', () => {
+  const n = parseNote('````\n```js\n- [ ] no\n```\n````\n- [ ] yes\n');
+  expect(allItems(n).map(i => i.text)).toEqual(['yes']);
+  const m = parseNote('```\n```js\n- [ ] no\n```\n- [ ] yes\n');
+  expect(allItems(m).map(i => i.text)).toEqual(['yes']);
+});

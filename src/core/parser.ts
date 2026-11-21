@@ -53,7 +53,8 @@ export function parseNote(content: string): ParsedNote {
     const raw = lines[i]!;
     const fm = FENCE_RE.exec(raw);
     if (fence !== null) {
-      if (fm && fm[1]![0] === fence[0] && fm[1]!.length >= fence.length) fence = null;
+      // CommonMark: a closing fence uses the same char, is at least as long, and has nothing after it.
+      if (fm && fm[1]![0] === fence[0] && fm[1]!.length >= fence.length && raw.slice(fm[0].length).trim() === '') fence = null;
       continue;
     }
     if (fm) {
