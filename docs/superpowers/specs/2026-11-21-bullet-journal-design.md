@@ -1,7 +1,7 @@
 # Obsidian Bullet Journal Assistant — Design
 
 Date: 2026-11-21
-Status: Approved (2026-11-21)
+Status: Approved (2026-11-21); revised 2026-11-21 (see section 14)
 
 ## 1. Intent
 
@@ -21,7 +21,7 @@ The longer-term goal is to add local-LLM workflows (suggesting where tasks shoul
 - A guided **daily review** that makes a decision for each unresolved task.
 - A guided **monthly review** that runs automatically on the first new day of a month.
 - A **future log** that the user only writes into. Its entries resurface automatically in the month they were filed under.
-- **Project awareness.** Tasks nested under a `[[Project]]` link keep that grouping. Tasks can be parked on the project's page, and they come back up during the monthly review.
+- **Project awareness.** Tasks nested under a `[[Project]]` link keep that grouping. Tasks can be parked on the project's page, where they live under its tasks heading. The monthly review asks which active projects you're working on that month and lists them in the monthly log as links. The monthly log doesn't track individual project tasks.
 - **Two-way completion sync** between copies of the same task, matched by task ID.
 - Default templates for the daily note, monthly log, future log and project note, each of which the user can override.
 
@@ -85,13 +85,13 @@ The plugin ships CSS so that `>`, `<` and `-` render distinctly (Obsidian's defa
 
 **Task identity.** Every task the plugin touches gets a block ID at the end of the line, `^t` plus 4–6 random base36 characters (e.g. `^t7f3a`). Tasks the user types by hand get an ID the first time they pass through a review. Every copy of a task, in any file, carries the **same ID**. Block IDs are scoped to their file in Obsidian, so repeating one across files is valid. The ID is the task's identity: searching for it gives the task's full history (how many times it was migrated, and when). The future assistant depends on this.
 
-**Project tasks.** A task that comes from a project page also carries a link back to its original line:
+**Project tasks.** A copy of a task whose canonical line is on a project page carries a link back to that line:
 
 ```
 - [ ] write Q2 retro [[Project Abacus#^t7f3a|↗]] ^t7f3a
 ```
 
-The `[ ]` line on the project page is the canonical copy.
+The `[ ]` line on the project page is the canonical copy. v1 has no flow that copies a project-page line elsewhere (projects appear in the monthly log as links, section 9). The parser still recognizes this format, so hand-made copies and later features work.
 
 **Grouping.** A task's project is the parent list item when that parent's text is just a wikilink to a project note:
 
@@ -124,6 +124,7 @@ The plugin ships default templates. For each one, the user can set a path to a v
 
 - `{{date}}`, `{{date:<moment format>}}`, `{{weekday}}`, `{{month}}` (`YYYY-MM`), `{{monthName}}`, `{{year}}`, `{{title}}` (for project notes)
 - `{{carried}}`: where carried-over tasks are inserted. If the template doesn't include it, they're added at the end of the note.
+- Monthly template only: `{{tasks}}`, `{{projects}}`, `{{future}}`. These mark the monthly log's sections and render empty when the log is created. Content is added under the section headings afterwards.
 
 **Default daily template**
 ```markdown
@@ -150,6 +151,9 @@ month: {{month}}
 
 ## Tasks
 {{tasks}}
+
+## Projects
+{{projects}}
 
 ## From future log
 {{future}}
@@ -189,10 +193,10 @@ This is a ribbon button and a command.
    Notes written before the start date are history and are never scanned automatically (see "Import old notes" below).
 4. If there are any, open the **daily review** modal: one task per screen, showing its project (e.g. "Project Abacus → task 1"), the date it came from, and how many times it has been migrated before (counted from earlier copies with the same ID). Choices, each with a single-key shortcut:
    - **Today**: the old line becomes `[>]`. A copy goes under `## Carried over` in today's note, nested under the same project link.
-   - **This month**: the user picks a revisit date, defaulting to one week from today (setting) and editable in the modal. The old line becomes `[>]`. A copy with `[revisit:: date]` goes into the current monthly log's `## Tasks`, under its project link.
+   - **This month**: not shown for project tasks (use **Park in project**). The user picks a revisit date, defaulting to one week from today (setting) and editable in the modal. The old line becomes `[>]`. A copy with `[revisit:: date]` goes into the current monthly log's `## Tasks`, under its project link.
      - If the task is already in the monthly log (it came back on its revisit date), the plugin doesn't add a second copy. It just changes that line's revisit date.
    - **Future → pick month**: old line becomes `[<]`. A copy goes under `## YYYY-MM` in the future log.
-   - **Park in project**: only shown if the task is under a project. Old line becomes `[>]`. The task is appended under the project page's tasks heading, and that becomes the canonical copy.
+   - **Park in project**: only shown if the task is under a project. Old line becomes `[>]`. The task is appended under the project page's tasks heading, where it lives from then on as the canonical copy.
    - **Done**: for a task the user did but forgot to tick. Old line becomes `[x]`.
    - **Drop**: old line becomes `[-]`.
    - **Skip for now**: no change. The task comes up again next time.
@@ -208,24 +212,25 @@ A separate "Review unresolved tasks" command runs step 4 at any time.
 
 The plugin never moves or renames old files. Old notes that already use `[>]`, `[<]` or `[-]` are read with the meanings in section 6.
 
-## 8a. Resolving a task that has several copies *(builder-check call)*
+## 8a. Resolving a task that has several copies *(builder-check call; revised)*
 
-Most tasks have only one open copy, but project tasks can have two: the canonical line on the project page, and a "this month" copy in the monthly log. When the user decides something about any copy, these rules apply. The core migration functions find copies through the ID index and return edits for every file involved.
+Usually a task has only one open copy. Several open copies can still exist: a line copied by hand with its ID, a canonical project line plus a hand-made copy, or leftovers from an interrupted write. The core migration functions find copies through the ID index and return edits for every file involved.
 
-- **Done** or **Drop** apply to **every** open copy, including the canonical line on the project page.
-- **Today**, **This month** or **Future** only change the copy being reviewed. The canonical project line stays `[ ]`, because it remains the project's record.
-- **Park in project**, chosen on a monthly-log copy, marks that copy `[>]`. The canonical line already exists, so nothing is appended.
-- Every review removes duplicates by ID, so a task with copies in several places only comes up once. Group 2 of the monthly review skips project tasks that already have an open copy in this month's log.
+- **Done** or **Drop** apply to **every** open copy, including a canonical line on a project page.
+- **Today**, **Future**, **This month** and **Park in project** only change the copy being reviewed.
+- **Park in project** on a task whose project page already has an open copy with the same ID marks the reviewed copy `[>]` and appends nothing.
+- Every review removes duplicates by ID, so a task with copies in several places only comes up once.
 
 ## 9. Monthly review
 
-This runs automatically from step 2 above, or from a command. It's triggered when no monthly log exists for the current month. The plugin then creates that log and walks the user through three groups, in order:
+This runs automatically from step 2 above, or from a command. It's triggered when no monthly log exists for the current month, so it happens at the turn of the month, matching the Bullet Journal method's monthly migration. The plugin then creates that log and walks the user through four groups, in order:
 
-1. **Open tasks from earlier monthly logs.** Choices: this month, future → month, park in project (if it's a project task), done, drop, skip.
-2. **Open tasks on each active project page** (projects with `status: active`, or every project if there is no status field). Choices: **this month** (copy with a back-link into the monthly log under that project; the project line stays `[ ]` as the canonical copy), **stay parked** (no change), done, drop.
-3. **Future log entries** under any `## YYYY-MM` heading for the current month or earlier. These are pulled in without a review step: the future log entry becomes `[>]` and a copy goes into `## From future log`. Including earlier months means a monthly review the user missed doesn't strand anything.
+1. **Open tasks from earlier monthly logs.** Choices: this month (copy into `## Tasks` with no revisit date; group 4 sets it), future → month, park in project (if it's a project task), done, drop, skip.
+2. **Active projects** (projects with `status: active`, or every project if there is no status field). One screen per project, not per task. Choices: **this month** (adds `- [[Project Name]]` under `## Projects` in the monthly log: a plain link, not a task, no ID), **not this month** (no change), **mark project complete** (sets `status: done` in the project's frontmatter, so it stops appearing here). The project's tasks stay on its page.
+3. **Future log entries** under any `## YYYY-MM` heading for the current month or earlier. These are pulled in without a review step: the future log entry becomes `[>]` and a copy goes into `## From future log`, with no revisit date. Including earlier months means a monthly review the user missed doesn't strand anything.
+4. **Schedule this month** (required). One screen for each open task in this month's log that has no revisit date (from groups 1 and 3). The plugin asks for a revisit date, defaulting to today plus the revisit delay setting. Enter accepts it. Skipping a task, or closing the modal during this group, gives every remaining task the default date. When the monthly review finishes, every open task in the monthly log has a revisit date, so each one comes up in a daily review (section 8, step 3).
 
-If the user abandons the monthly review partway, the monthly log is still created. A "Resume monthly review" command, or the next "Open today", offers whatever groups are left. The builder can track progress in the monthly log's frontmatter (e.g. `reviewed: [previous, projects, future]`).
+If the user abandons the monthly review partway, the monthly log is still created. A "Resume monthly review" command, or the next "Open today", offers whatever groups are left. The builder can track progress in the monthly log's frontmatter (e.g. `reviewed: [previous, projects, future, schedule]`).
 
 ## 10. Completion sync
 
@@ -265,3 +270,12 @@ Left to the builder:
 - **Assistant:** a CLI or local service built on `core` that answers "biggest pending item", "what am I procrastinating on" (migration count per ID), and "which project keeps getting deferred".
 - **Calendar:** today's events shown read-only from a Google Calendar private iCal feed address.
 - **Yearly log** (goals and reflection).
+
+## 14. Revisions
+
+**2026-11-21 (during planning):**
+- The monthly log no longer copies individual project tasks. Monthly review group 2 now asks once per active project and adds a plain `[[Project]]` link under a new `## Projects` section. Project tasks live on the project page.
+- "This month" isn't offered for project tasks in the daily review; "Park in project" is how a project task is deferred.
+- Section 8a was simplified to match: there's no longer a routine monthly-log copy of a project task.
+- Monthly review "this month" (group 1) and future-log pull-ins (group 3) get no revisit date up front. A new required group 4, "Schedule this month", sets one for each, defaulting to today plus the revisit delay.
+- Monthly template tokens `{{tasks}}`, `{{projects}}` and `{{future}}` are now listed in section 7.
