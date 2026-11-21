@@ -25,3 +25,7 @@ test('resolveTemplatePath', () => {
   expect(resolveTemplatePath('Daily', 'Journal/Templates')).toBe('Journal/Templates/Daily.md');
   expect(resolveTemplatePath('X/y.md', 'Journal/Templates')).toBe('X/y.md');
 });
+test('a saved startDate that is not an ISO date is dropped', () => {
+  expect(mergeSettings({ startDate: '21/11/2026' }).startDate).toBeNull();
+  expect(mergeSettings({ startDate: '2026-02-30' }).startDate).toBeNull();
+});

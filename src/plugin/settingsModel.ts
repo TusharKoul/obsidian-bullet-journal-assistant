@@ -1,4 +1,5 @@
 // Settings data model. No 'obsidian' import, so it can be unit-tested.
+import { isIsoDate } from '../core/dates';
 
 export type TemplateKind = 'daily' | 'monthly' | 'future' | 'project';
 
@@ -64,7 +65,7 @@ export function mergeSettings(saved: unknown): BujoSettings {
         if (typeof v[k] === 'string') out.templateOverrides[k] = v[k] as string;
       }
     } else if (key === 'startDate') {
-      if (v === null || typeof v === 'string') out.startDate = v;
+      if (v === null || (typeof v === 'string' && isIsoDate(v))) out.startDate = v;
     } else if (Array.isArray(def)) {
       if (isStringList(v)) target[key] = [...v];
     } else if (key === 'revisitDelayDays') {
