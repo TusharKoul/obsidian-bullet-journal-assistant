@@ -7,8 +7,13 @@ const isMd = (f: TAbstractFile): f is TFile => f instanceof TFile && f.extension
 /** Keeps the core TaskIndex in step with the vault's markdown files. */
 export class IndexService {
   readonly index = new TaskIndex();
+  /** Settles once the first build has finished (or failed). */
+  ready: Promise<void>;
+  private markReady!: () => void;
 
-  constructor(private app: App, private vault: VaultAdapter) {}
+  constructor(private app: App, private vault: VaultAdapter) {
+    this.ready = new Promise((r) => (this.markReady = r));
+  }
 
   async build(): Promise<void> {
     const { vault } = this.app;
@@ -24,7 +29,9 @@ export class IndexService {
   register(plugin: Plugin): void {
     const { vault, workspace } = this.app;
     workspace.onLayoutReady(() => {
-      void this.build().catch((err) => console.error('Bullet Journal: index build failed', err));
+      void this.build()
+        .catch((err) => console.error('Bullet Journal: index build failed', err))
+        .finally(() => this.markReady());
     });
     plugin.registerEvent(vault.on('modify', (f) => { if (isMd(f)) void this.refresh(f.path); }));
     plugin.registerEvent(vault.on('create', (f) => { if (isMd(f)) void this.refresh(f.path); }));

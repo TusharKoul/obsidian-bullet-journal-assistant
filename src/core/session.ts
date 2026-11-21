@@ -26,11 +26,13 @@ export class ReviewSession {
     this.plans.push(planMigration(content, cand, d, this.ctx));
   }
 
-  /** The decided tasks only, in decision order. */
-  commitPlan(): { carried: CarriedBlock[]; edits: FileEdit[] } {
+  /** The decided tasks only, in decision order. `groups` holds each decision's edits (destination first). */
+  commitPlan(): { carried: CarriedBlock[]; edits: FileEdit[]; groups: FileEdit[][] } {
+    const groups = this.plans.map(p => p.edits).filter(g => g.length > 0);
     return {
       carried: this.plans.flatMap(p => (p.carried ? [p.carried] : [])),
-      edits: this.plans.flatMap(p => p.edits),
+      edits: groups.flat(),
+      groups,
     };
   }
 }

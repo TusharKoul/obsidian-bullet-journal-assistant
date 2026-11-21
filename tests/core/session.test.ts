@@ -49,3 +49,10 @@ test('two decisions in one file apply cleanly in order', () => {
   const out = s.commitPlan().edits.reduce((c, e) => applyOps(c, e.ops), notes[0]!.content);
   expect(out).toBe('- [x] one ^t1\n- [>] two ^t0000\n');
 });
+test('commitPlan keeps each decision\'s edits as one group, destination first', () => {
+  const s = new ReviewSession(threeCandidates, contents, ctx());
+  s.decide({ kind: 'month', revisit: '2026-11-28' }); s.decide({ kind: 'skip' }); s.decide({ kind: 'future', month: '2027-01' });
+  const { groups, edits } = s.commitPlan();
+  expect(groups.map(g => g.map(e => e.path))).toEqual([['M/2026-11.md', 'D/2026-11-19.md'], ['J/Future Log.md', 'D/2026-11-20.md']]);
+  expect(edits).toEqual(groups.flat());
+});

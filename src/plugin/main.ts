@@ -1,5 +1,7 @@
 import { Plugin } from 'obsidian';
-import { todayIso } from './dates';
+import { dailyNotePath } from '../core';
+import { momentFormatter, todayIso } from './dates';
+import { runDailyReview } from './dailyReview';
 import { IndexService } from './indexService';
 import { openToday } from './openToday';
 import { BujoSettingTab } from './settings';
@@ -23,7 +25,17 @@ export default class BulletJournalPlugin extends Plugin {
     this.indexService.register(this);
     this.addSettingTab(new BujoSettingTab(this.app, this));
     this.addCommand({ id: 'open-today', name: 'Open today', callback: () => void openToday(this) });
+    this.addCommand({
+      id: 'review-unresolved',
+      name: 'Review unresolved tasks',
+      callback: () => void runDailyReview(this, { ensureToday: this.todayExists(), openTodayAfter: false }),
+    });
     this.addRibbonIcon('notebook-pen', 'Bullet Journal: open today', () => void openToday(this));
+  }
+
+  private todayExists(): boolean {
+    const s = this.settings;
+    return this.vault.exists(dailyNotePath(todayIso(), s.dailyFolder, s.dailyFilenameFormat, momentFormatter));
   }
 
   async loadSettings(): Promise<void> {
