@@ -1,6 +1,6 @@
 import { Notice } from 'obsidian';
 import {
-  addDays, addMonths, carriedEdit, collectDailyCandidates, createIdSource, dailyNotePath, EditConflictError,
+  addDays, addMonths, availableChoices, carriedEdit, collectDailyCandidates, createIdSource, dailyNotePath, EditConflictError,
   migrationCount, monthlyLogPath, monthOf, parseDailyPath, renderCarried, renderTemplate, ReviewSession,
   type Candidate, type Decision, type MigrationContext, type NoteInput,
 } from '../core';
@@ -36,7 +36,7 @@ export async function collectFromVault(plugin: BulletJournalPlugin, today: strin
     contents.set(monthlyPath, monthlyContent);
     monthly = { path: monthlyPath, date: `${monthOf(today)}-01`, content: monthlyContent };
   }
-  return { candidates: collectDailyCandidates({ dailyNotes, monthly, today, startDate }), contents };
+  return { candidates: collectDailyCandidates({ dailyNotes, monthly, today, startDate, resolveProject: plugin.projects.resolve }), contents };
 }
 
 async function migrationContext(plugin: BulletJournalPlugin, today: string): Promise<MigrationContext> {
@@ -59,14 +59,17 @@ async function migrationContext(plugin: BulletJournalPlugin, today: string): Pro
 function rowFor(plugin: BulletJournalPlugin, c: Candidate, today: string): ReviewRow {
   const n = c.id === undefined ? 0 : migrationCount(plugin.indexService.index.copiesOf(c.id));
   const next = addMonths(monthOf(today), 1);
-  const options: ReviewOption[] = [
-    { id: 'skip', label: 'Skip for now' },
-    { id: 'today', label: 'Today' },
-    { id: 'month', label: 'This month', picker: { kind: 'date', initial: addDays(today, plugin.settings.revisitDelayDays), min: today } },
-    { id: 'future', label: 'Future', picker: { kind: 'month', initial: next, min: next } },
-    { id: 'done', label: 'Done' },
-    { id: 'drop', label: 'Drop' },
-  ];
+  const all: Record<Decision['kind'], ReviewOption> = {
+    skip: { id: 'skip', label: 'Skip for now' },
+    today: { id: 'today', label: 'Today' },
+    month: { id: 'month', label: 'This month', picker: { kind: 'date', initial: addDays(today, plugin.settings.revisitDelayDays), min: today } },
+    future: { id: 'future', label: 'Future', picker: { kind: 'month', initial: next, min: next } },
+    park: { id: 'park', label: `Park in ${c.project?.target ?? 'project'}` },
+    done: { id: 'done', label: 'Done' },
+    drop: { id: 'drop', label: 'Drop' },
+  };
+  // Skip comes first because it's the default; the rest follow availableChoices (spec §8 step 4).
+  const options = [all.skip, ...availableChoices(c, 'daily').filter((k) => k !== 'skip').map((k) => all[k])];
   return {
     title: c.chain.length ? `${c.chain.join(' → ')} → ${c.text}` : c.text,
     subtitle: `from ${c.sourceDate}${n > 0 ? ` · migrated ${n}×` : ''}`,
@@ -79,7 +82,7 @@ function toDecision(choiceId: string, value?: string): Decision {
   switch (choiceId) {
     case 'month': return { kind: 'month', revisit: value ?? null };
     case 'future': return { kind: 'future', month: value! };
-    case 'today': case 'done': case 'drop': case 'skip': return { kind: choiceId };
+    case 'today': case 'park': case 'done': case 'drop': case 'skip': return { kind: choiceId };
     default: throw new Error(`Unknown choice ${choiceId}`);
   }
 }
