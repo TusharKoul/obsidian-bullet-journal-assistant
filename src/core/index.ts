@@ -7,3 +7,4 @@ export * from './taskLine';
 export * from './template';
 export * from './defaults';
 export * from './edits';
+export * from './paths';
