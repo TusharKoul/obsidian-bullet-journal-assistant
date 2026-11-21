@@ -13,3 +13,4 @@ export * from './taskIndex';
 export * from './collect';
 export * from './carried';
 export * from './session';
+export * from './projects';
