@@ -1,7 +1,7 @@
 # Obsidian Bullet Journal Assistant — Design
 
 Date: 2026-11-21
-Status: Draft, awaiting approval
+Status: Approved (2026-11-21)
 
 ## 1. Intent
 
