@@ -17,4 +17,7 @@ Design: [docs/superpowers/specs/2026-11-21-bullet-journal-design.md](docs/superp
 npm install
 npm test
 npm run build && npm run install-vault   # copies the build into test-vault
+npm run reload                           # build + install + reload in running Obsidian (needs the Obsidian CLI)
 ```
+
+See [test-vault/README.md](test-vault/README.md) for setting up the test vault and the Obsidian CLI.
