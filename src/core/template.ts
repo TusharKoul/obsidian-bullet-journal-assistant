@@ -14,7 +14,7 @@ export function renderTemplate(
 ): string {
   const used = new Set<string>();
   let out = tpl.replace(TOKEN_RE, (whole, name: string, arg: string | undefined) => {
-    if (Object.prototype.hasOwnProperty.call(sections, name) && arg === undefined) {
+    if (Object.keys(sections).includes(name) && arg === undefined) {
       used.add(name);
       return sections[name]!.join('\n');
     }

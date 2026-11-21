@@ -124,7 +124,9 @@ function insertItems(lines: string[], note: ParsedNote, op: Extract<EditOp, { ki
   const base = parent ? leadingWs(parent.raw) + unit : '';
   const out: string[] = [];
   const missing = op.chain.slice(matched);
-  missing.forEach((text, k) => out.push(`${base}${unit.repeat(k)}- ${text.trim()}`));
+  for (let k = 0; k < missing.length; k++) {
+    out.push(`${base}${unit.repeat(k)}- ${missing[k]!.trim()}`);
+  }
   for (const l of op.lines) {
     const tabs = /^\t*/.exec(l)![0].length;
     out.push(base + unit.repeat(missing.length + tabs) + l.slice(tabs));
