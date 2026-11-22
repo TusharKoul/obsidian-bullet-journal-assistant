@@ -132,14 +132,12 @@ The plugin ships default templates. For each one, the user can set a path to a v
 type: daily
 date: {{date}}
 ---
-# {{date:dddd, D MMMM YYYY}}
-
 
 
 ## Carried over
 {{carried}}
 ```
-(The blank space under the title is intentional. It's the user's page.)
+(There's no title, since the filename already shows the date. The blank space above `## Carried over` is intentional. It's the user's page.)
 
 **Default monthly template**
 ```markdown

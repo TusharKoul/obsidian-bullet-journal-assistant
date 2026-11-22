@@ -10,7 +10,6 @@ export interface BujoSettings {
   projectsFolder: string;
   templatesFolder: string;
   dailyFilenameFormat: string;
-  titleDateFormat: string;
   /** '' = built-in template. */
   templateOverrides: Record<TemplateKind, string>;
   projectTasksHeadings: string[];
@@ -28,7 +27,6 @@ export const DEFAULT_SETTINGS: BujoSettings = Object.freeze({
   projectsFolder: 'Projects',
   templatesFolder: 'Journal/Templates',
   dailyFilenameFormat: 'YYYY-MM-DD',
-  titleDateFormat: 'dddd, D MMMM YYYY',
   templateOverrides: Object.freeze({ daily: '', monthly: '', future: '', project: '' }),
   projectTasksHeadings: Object.freeze(['Tasks', 'Todos']) as unknown as string[],
   revisitDelayDays: 7,

@@ -2,10 +2,10 @@ import { DEFAULT_TEMPLATES } from '../../src/core/defaults';
 import { renderTemplate } from '../../src/core/template';
 import { testFormatter } from '../support/momentFormatter';
 
-const d = DEFAULT_TEMPLATES.daily('dddd, D MMMM YYYY');
+const d = DEFAULT_TEMPLATES.daily;
 test('renders default daily exactly', () =>
   expect(renderTemplate(d, { date: '2026-11-21' }, { carried: [] }, testFormatter)).toBe(
-    '---\ntype: daily\ndate: 2026-11-21\n---\n# Saturday, 21 November 2026\n\n\n\n## Carried over\n\n'));
+    '---\ntype: daily\ndate: 2026-11-21\n---\n\n\n## Carried over\n\n'));
 test('carried lines at token', () =>
   expect(renderTemplate(d, { date: '2026-11-21' }, { carried: ['- [ ] a ^t1111'] }, testFormatter))
     .toContain('## Carried over\n- [ ] a ^t1111'));
