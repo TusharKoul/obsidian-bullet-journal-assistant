@@ -1,5 +1,6 @@
 import { EditConflictError, type EditOp, type FileEdit } from './edits';
 import { itemAt, parseNote } from './parser';
+import { parseWikilink } from './projects';
 import { formatTask, setRevisit, setState, withId } from './taskLine';
 import type { ListItem, TaskState } from './types';
 
@@ -57,7 +58,7 @@ function copyLines(nodes: Node[], revisit: string | null | undefined): string[] 
 /** Plans one daily-review decision. Destination edits always precede source edits (master Decision 2). */
 export function planMigration(sourceContent: string, cand: Candidate, d: Decision, ctx: MigrationContext): MigrationPlan {
   if (d.kind === 'skip') return { edits: [] };
-  if (d.kind === 'park') throw new Error('park requires Phase 4');
+  if (d.kind === 'park' && !cand.project) throw new Error('Park in project needs a task under a project link');
   const item = itemAt(parseNote(sourceContent), cand.line);
   if (!item || item.raw !== cand.raw) {
     throw new EditConflictError(cand.path, { kind: 'replaceLine', line: cand.line, expect: cand.raw, text: cand.raw }, 'The task line has changed');
@@ -74,6 +75,20 @@ export function planMigration(sourceContent: string, cand: Candidate, d: Decisio
   }
 
   const nodes = [root, ...openSubtasks(item, ctx.newId)];
+
+  if (d.kind === 'park') {
+    const project = cand.project!;
+    // Spec §8a: the page already has an open copy, so only close the reviewed one (and subtasks with a copy there).
+    const onPage = (n: Node) => ctx.copiesOf(n.id).some(c => c.path === project.path && c.state === 'open');
+    if (onPage(root)) return { edits: [source(nodes.filter(n => n === root || onPage(n)), 'migrated')] };
+    let at = -1;
+    cand.chain.forEach((t, i) => { if (parseWikilink(t)?.target === project.target) at = i; });
+    // No createIfMissing: a missing project page is an EditConflictError, which the plugin reports.
+    return { edits: [
+      { path: project.path, ops: [{ kind: 'insertItems', headings: ctx.tasksHeadings, createHeading: 'Tasks', chain: cand.chain.slice(at + 1), lines: copyLines(nodes, null) }] },
+      source(nodes, 'migrated'),
+    ] };
+  }
 
   if (d.kind === 'today') return { edits: [source(nodes, 'migrated')], carried: { chain: cand.chain, lines: copyLines(nodes, null) } };
 

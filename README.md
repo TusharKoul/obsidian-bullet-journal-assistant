@@ -7,6 +7,8 @@ Design: [docs/superpowers/specs/2026-11-21-bullet-journal-design.md](docs/superp
 ## Usage
 
 - **Open today** (ribbon button with the notebook-pen icon, or the command palette): opens today's daily note, `Journal/Daily/YYYY-MM-DD.md` by default. If it doesn't exist yet, it's created from the daily template first. Clicking again just opens the same note.
+- **Projects**: a note is a project if it's `type: project`, or sits in the projects folder (`Projects/X.md` or the folder note `Projects/X/X.md`; other notes inside a project's folder don't count). Tasks nested under a list item that is just a link to a project, like `- [[Project Abacus]]`, are project tasks. In the review they offer **Park in <project>** instead of **This month**, which appends the task under the project page's tasks heading.
+- **New project** (command palette): creates `Projects/<Name>/<Name>.md` from the project template and opens it.
 - **Settings → Bullet Journal Assistant**: folders, daily filename and title formats, template overrides, project tasks headings, revisit delay, start date, import formats, and the monthly review and completion sync toggles. The start date is set to the day you first enable the plugin.
 - **Template overrides**: set a template to a vault note path (e.g. `Journal/Templates/Daily.md`, or just `Daily` to look in the templates folder). Leave it empty to use the built-in template. Tokens: `{{date}}`, `{{date:<moment format>}}`, `{{weekday}}`, `{{month}}`, `{{monthName}}`, `{{year}}`, `{{title}}`, `{{carried}}`.
 - **Markers**: `[>]` migrated, `[<]` scheduled and `[-]` dropped render with their own glyphs instead of a checked box.
