@@ -18,6 +18,7 @@ npm install
 npm test
 npm run build && npm run install-vault   # copies the build into test-vault
 npm run reload                           # build + install + reload in running Obsidian (needs the Obsidian CLI)
+npm run reload:watch                     # same, re-run on every change to src/, styles.css or manifest.json
 ```
 
 See [test-vault/README.md](test-vault/README.md) for setting up the test vault and the Obsidian CLI.
