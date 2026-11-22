@@ -10,7 +10,8 @@
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
     "test": "vitest run",
     "install-vault": "node scripts/install.mjs",
-    "reload": "node scripts/reload.mjs"
+    "reload": "node scripts/reload.mjs",
+    "reload:watch": "node scripts/reload.mjs --watch"
   },
   "license": "MIT",
   "devDependencies": {
