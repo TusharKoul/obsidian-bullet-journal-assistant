@@ -138,3 +138,45 @@ input.bujo-invalid {
 .bujo-review .bujo-review-error:empty {
   display: none;
 }
+
+/* Obsidian styles input[type=date] but not input[type=month], which otherwise falls back to the browser's
+   monospace look and grows wide enough to wrap below the row. Mirror the date-input rules. */
+.bujo-review input[type=month] {
+  background: var(--background-modifier-form-field);
+  border: var(--input-border-width) solid var(--background-modifier-border);
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+  padding: var(--input-padding);
+  padding-left: var(--size-4-6);
+  height: var(--input-height);
+  border-radius: var(--input-radius);
+  transition: var(--input-transition);
+  outline: none;
+  position: relative;
+}
+.bujo-review input[type=month]:hover {
+  background-color: var(--background-modifier-form-field-hover);
+  border-color: var(--background-modifier-border-hover);
+}
+.bujo-review input[type=month]:focus,
+.bujo-review input[type=month]:focus-visible {
+  border-color: var(--background-modifier-border-focus);
+  box-shadow: 0 0 0 var(--input-border-width-focus) var(--background-modifier-border-focus);
+}
+.bujo-review input[type=month]::-webkit-datetime-edit-text {
+  color: var(--input-date-separator);
+  padding-inline-end: 0;
+}
+.bujo-review input[type=month]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  left: var(--size-4-1);
+  right: auto;
+  opacity: .5;
+}
+.bujo-review input[type=month]::-webkit-datetime-edit-month-field:focus,
+.bujo-review input[type=month]::-webkit-datetime-edit-year-field:focus {
+  background-color: var(--text-selection);
+  color: var(--text-normal);
+}

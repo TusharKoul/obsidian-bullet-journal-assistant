@@ -79,7 +79,6 @@ export class BujoSettingTab extends PluginSettingTab {
         // Switching to another app also blurs the field; editing isn't over then.
         t.inputEl.addEventListener('blur', () => { if (t.inputEl.ownerDocument.hasFocus()) this.settleFormatChange(); });
       });
-    text('titleDateFormat', 'Title date format', 'Moment format for the H1 of the default daily template.');
     new Setting(containerEl)
       .setName('Start date')
       .setDesc('Daily notes before this date are never scanned automatically. YYYY-MM-DD.')
