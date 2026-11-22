@@ -1,7 +1,8 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
 import { isIsoDate } from '../core';
 import type BulletJournalPlugin from './main';
-import type { BujoSettings, TemplateKind } from './settingsModel';
+import { offerDailyRenames } from './renameDailyNotes';
+import { DEFAULT_SETTINGS, type BujoSettings, type TemplateKind } from './settingsModel';
 
 type StringKey = { [K in keyof BujoSettings]: BujoSettings[K] extends string ? K : never }[keyof BujoSettings];
 type ListKey = 'projectTasksHeadings' | 'importDateFormats';
@@ -52,7 +53,22 @@ export class BujoSettingTab extends PluginSettingTab {
     text('templatesFolder', 'Templates folder', 'Bare template names below resolve inside this folder.');
 
     new Setting(containerEl).setName('Dates').setHeading();
-    text('dailyFilenameFormat', 'Daily filename format', 'Moment format; may contain folders, e.g. YYYY/MM/YYYY-MM-DD.');
+    new Setting(containerEl)
+      .setName('Daily filename format')
+      .setDesc('Moment format; may contain folders, e.g. YYYY/MM/YYYY-MM-DD. Changing it offers to rename existing daily notes.')
+      .addText((t) => {
+        let before = s.dailyFilenameFormat;
+        t.setPlaceholder(DEFAULT_SETTINGS.dailyFilenameFormat).setValue(s.dailyFilenameFormat).onChange(async (v) => {
+          s.dailyFilenameFormat = v.trim() === '' ? DEFAULT_SETTINGS.dailyFilenameFormat : v.trim();
+          await save();
+        });
+        t.inputEl.addEventListener('focus', () => { before = s.dailyFilenameFormat; });
+        t.inputEl.addEventListener('blur', () => {
+          if (s.dailyFilenameFormat === before) return;
+          offerDailyRenames(this.plugin, before, s.dailyFilenameFormat);
+          before = s.dailyFilenameFormat;
+        });
+      });
     text('titleDateFormat', 'Title date format', 'Moment format for the H1 of the default daily template.');
     new Setting(containerEl)
       .setName('Start date')

@@ -67,7 +67,7 @@ Projects/
   Project Abacus/Project Abacus.md
 ```
 
-Daily filename format: `YYYY-MM-DD` by default, configurable. The title is the note's H1, generated from the template (for example `# Saturday, 21 November 2026`).
+Daily filename format: `YYYY-MM-DD` by default, configurable. Changing the format offers to rename existing daily notes to it. The title is the note's H1, generated from the template (for example `# Saturday, 21 November 2026`).
 
 ## 6. Task format
 

@@ -57,6 +57,16 @@ export class VaultAdapter {
     }
   }
 
+  /** Renames through the file manager so links update; creates the target's parent folders first. */
+  async rename(from: string, to: string): Promise<void> {
+    const f = this.file(from);
+    if (!f) throw new Error(`No file at ${from}`);
+    const p = normalizePath(to);
+    const slash = p.lastIndexOf('/');
+    if (slash > 0) await this.ensureFolder(p.slice(0, slash));
+    await this.app.fileManager.renameFile(f, p);
+  }
+
   markdownFilesUnder(folder: string): TFile[] {
     const f = normalizePath(folder).replace(/\/+$/, '');
     const prefix = f === '' || f === '/' ? '' : `${f}/`;
