@@ -25,7 +25,8 @@ Daily notes are recognised only by a filename that matches *Daily filename forma
 - **Plan (pure, in core, unit-tested):** given the markdown paths under the daily folder, the folder, the old and new formats and the date formatter, return `{ renames: {from, to}[], conflicts: {from, to}[] }`. A path is a candidate if `parseDailyPath(path, folder, oldFormat)` gives a date; its target is `dailyNotePath(date, folder, newFormat)`. Skip when target equals source. A target that already exists, or that two sources map to, is a conflict and is not renamed.
 - **Popup:** shown only if there is at least one rename. "Rename N daily notes to the new format?" with up to 3 before → after examples and a note about any conflicts. Buttons: **Rename** and **Not now**. "Not now" keeps the new format and renames nothing.
 - **Renaming:** via `app.fileManager.renameFile` (updates links), creating missing parent folders first (formats may contain folders). One file failing doesn't stop the others. Afterwards a Notice reports renamed / skipped counts.
-- **Task index:** the existing rename handler in `indexService` already follows renames; nothing new needed.
+- **Task index:** the existing rename handler follows renames. `refresh` takes the file's path after its read finishes, so a link rewrite racing a rename can't re-add the old path.
+- **End of editing:** a blur while the window still has focus, or closing settings. The format from before the first edit is kept until then, so switching apps mid-typing never triggers an offer.
 
 ## Left to the builder
 Popup wording and styling; where the planning function lives in `src/core`.

@@ -2,7 +2,8 @@ import { App, PluginSettingTab, Setting } from 'obsidian';
 import { isIsoDate } from '../core';
 import type BulletJournalPlugin from './main';
 import { offerDailyRenames } from './renameDailyNotes';
-import { DEFAULT_SETTINGS, type BujoSettings, type TemplateKind } from './settingsModel';
+import { FormatChangeTracker } from './formatChange';
+import type { BujoSettings, TemplateKind } from './settingsModel';
 
 type StringKey = { [K in keyof BujoSettings]: BujoSettings[K] extends string ? K : never }[keyof BujoSettings];
 type ListKey = 'projectTasksHeadings' | 'importDateFormats';
@@ -11,8 +12,21 @@ type BoolKey = 'autoMonthlyReview' | 'completionSync';
 const splitList = (v: string): string[] => v.split(',').map((s) => s.trim()).filter((s) => s !== '');
 
 export class BujoSettingTab extends PluginSettingTab {
+  private formatChange = new FormatChangeTracker();
+
   constructor(app: App, private plugin: BulletJournalPlugin) {
     super(app, plugin);
+  }
+
+  /** Closing settings ends editing too, even if the field never saw a blur. */
+  hide(): void {
+    this.settleFormatChange();
+    super.hide();
+  }
+
+  private settleFormatChange(): void {
+    const change = this.formatChange.settle(this.plugin.settings.dailyFilenameFormat);
+    if (change) offerDailyRenames(this.plugin, change.from, change.to);
   }
 
   display(): void {
@@ -57,17 +71,13 @@ export class BujoSettingTab extends PluginSettingTab {
       .setName('Daily filename format')
       .setDesc('Moment format; may contain folders, e.g. YYYY/MM/YYYY-MM-DD. Changing it offers to rename existing daily notes.')
       .addText((t) => {
-        let before = s.dailyFilenameFormat;
-        t.setPlaceholder(DEFAULT_SETTINGS.dailyFilenameFormat).setValue(s.dailyFilenameFormat).onChange(async (v) => {
-          s.dailyFilenameFormat = v.trim() === '' ? DEFAULT_SETTINGS.dailyFilenameFormat : v.trim();
+        t.setPlaceholder(this.defaultOf('dailyFilenameFormat')).setValue(s.dailyFilenameFormat).onChange(async (v) => {
+          this.formatChange.edit(s.dailyFilenameFormat);
+          s.dailyFilenameFormat = v.trim() === '' ? this.defaultOf('dailyFilenameFormat') : v.trim();
           await save();
         });
-        t.inputEl.addEventListener('focus', () => { before = s.dailyFilenameFormat; });
-        t.inputEl.addEventListener('blur', () => {
-          if (s.dailyFilenameFormat === before) return;
-          offerDailyRenames(this.plugin, before, s.dailyFilenameFormat);
-          before = s.dailyFilenameFormat;
-        });
+        // Switching to another app also blurs the field; editing isn't over then.
+        t.inputEl.addEventListener('blur', () => { if (t.inputEl.ownerDocument.hasFocus()) this.settleFormatChange(); });
       });
     text('titleDateFormat', 'Title date format', 'Moment format for the H1 of the default daily template.');
     new Setting(containerEl)

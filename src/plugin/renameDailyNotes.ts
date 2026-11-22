@@ -10,7 +10,7 @@ export function offerDailyRenames(plugin: BulletJournalPlugin, oldFormat: string
   const paths = plugin.vault.markdownFilesUnder(folder).map((f) => f.path);
   const plan = planDailyRenames(paths, folder, oldFormat, newFormat, momentFormatter);
   if (plan.renames.length === 0) return;
-  new RenameDailyNotesModal(plugin.app, plan, (ok) => { if (ok) void applyRenames(plugin, plan); }).open();
+  new RenameDailyNotesModal(plugin.app, folder, plan, (ok) => { if (ok) void applyRenames(plugin, plan); }).open();
 }
 
 async function applyRenames(plugin: BulletJournalPlugin, plan: RenamePlan): Promise<void> {
