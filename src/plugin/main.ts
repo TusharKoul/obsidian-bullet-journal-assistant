@@ -24,7 +24,7 @@ export default class BulletJournalPlugin extends Plugin {
       await this.saveSettings();
     }
     this.projects = new ProjectResolver(this.app, () => this.settings);
-    this.indexService = new IndexService(this.app, this.vault);
+    this.indexService = new IndexService(this.app);
     this.indexService.register(this);
     this.addSettingTab(new BujoSettingTab(this.app, this));
     this.addCommand({ id: 'open-today', name: 'Open today', callback: () => void openToday(this) });

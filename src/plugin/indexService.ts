@@ -1,6 +1,5 @@
 import { TFile, type App, type Plugin, type TAbstractFile } from 'obsidian';
 import { TaskIndex } from '../core';
-import type { VaultAdapter } from './vault';
 
 const isMd = (f: TAbstractFile): f is TFile => f instanceof TFile && f.extension === 'md';
 
@@ -11,7 +10,7 @@ export class IndexService {
   ready: Promise<void>;
   private markReady!: () => void;
 
-  constructor(private app: App, private vault: VaultAdapter) {
+  constructor(private app: App) {
     this.ready = new Promise((r) => (this.markReady = r));
   }
 
@@ -20,10 +19,24 @@ export class IndexService {
     await Promise.all(vault.getMarkdownFiles().map(async (f) => this.index.updateFile(f.path, await vault.cachedRead(f))));
   }
 
-  async refresh(path: string): Promise<void> {
-    const content = await this.vault.read(path);
-    if (content === null) this.index.removeFile(path);
-    else this.index.updateFile(path, content);
+  /**
+   * Re-reads one file into the index. The path is taken from the file after the read, so a rename that lands while
+   * the read is pending (common during bulk renames, which rewrite links) never re-adds the old path.
+   */
+  async refresh(target: string | TFile): Promise<void> {
+    let file: TFile;
+    if (typeof target === 'string') {
+      const found = this.app.vault.getAbstractFileByPath(target);
+      if (!(found instanceof TFile)) {
+        this.index.removeFile(target);
+        return;
+      }
+      file = found;
+    } else {
+      file = target;
+    }
+    const content = await this.app.vault.read(file);
+    this.index.updateFile(file.path, content);
   }
 
   register(plugin: Plugin): void {
@@ -33,8 +46,8 @@ export class IndexService {
         .catch((err) => console.error('Bullet Journal: index build failed', err))
         .finally(() => this.markReady());
     });
-    plugin.registerEvent(vault.on('modify', (f) => { if (isMd(f)) void this.refresh(f.path); }));
-    plugin.registerEvent(vault.on('create', (f) => { if (isMd(f)) void this.refresh(f.path); }));
+    plugin.registerEvent(vault.on('modify', (f) => { if (isMd(f)) void this.refresh(f); }));
+    plugin.registerEvent(vault.on('create', (f) => { if (isMd(f)) void this.refresh(f); }));
     plugin.registerEvent(vault.on('delete', (f) => { if (isMd(f)) this.index.removeFile(f.path); }));
     plugin.registerEvent(vault.on('rename', (f, oldPath) => {
       if (isMd(f)) this.index.renameFile(oldPath, f.path);
