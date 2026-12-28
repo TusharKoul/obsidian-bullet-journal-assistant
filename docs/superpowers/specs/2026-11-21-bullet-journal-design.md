@@ -128,16 +128,12 @@ The plugin ships default templates. For each one, the user can set a path to a v
 
 **Default daily template**
 ```markdown
----
-type: daily
-date: {{date}}
----
 
 
 ## Carried over
 {{carried}}
 ```
-(There's no title, since the filename already shows the date. The blank space above `## Carried over` is intentional. It's the user's page.)
+(There's no title or frontmatter, since the filename and folder already show the date and that it's a daily note. The blank space above `## Carried over` is intentional. It's the user's page.)
 
 **Default monthly template**
 ```markdown
