@@ -64,7 +64,7 @@ function rowFor(plugin: BulletJournalPlugin, c: Candidate, today: string): Revie
     today: { id: 'today', label: 'Today' },
     month: { id: 'month', label: 'This month', picker: { kind: 'date', initial: addDays(today, plugin.settings.revisitDelayDays), min: today } },
     future: { id: 'future', label: 'Future', picker: { kind: 'month', initial: next, min: next } },
-    park: { id: 'park', label: `Park in ${c.project?.target ?? 'project'}` },
+    park: { id: 'park', label: 'Park in project' },
     done: { id: 'done', label: 'Done' },
     drop: { id: 'drop', label: 'Drop' },
   };

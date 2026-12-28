@@ -24,10 +24,10 @@ test('insertItems creates a missing chain item', () =>
     .toBe('## Tasks\n- [ ] x ^t1\n- Errands\n\t- [ ] bank ^t2\n'));
 test('insertItems creates the heading when missing', () =>
   expect(applyOps('# Day\ntext\n', [{ kind: 'insertItems', headings: ['Carried over'], createHeading: 'Carried over', chain: [], lines: ['- [ ] a ^t1'] }]))
-    .toBe('# Day\ntext\n\n## Carried over\n- [ ] a ^t1\n'));
+    .toBe('# Day\ntext\n\n## Carried over\n\n- [ ] a ^t1\n'));
 test('insertItems with empty chain goes after the section heading, before trailing blanks', () =>
   expect(applyOps('# Day\n\n## Carried over\n\n## Notes\nx\n', [{ kind: 'insertItems', headings: ['Carried over'], createHeading: 'Carried over', chain: [], lines: ['- [ ] a ^t1'] }]))
-    .toBe('# Day\n\n## Carried over\n- [ ] a ^t1\n\n## Notes\nx\n'));
+    .toBe('# Day\n\n## Carried over\n\n- [ ] a ^t1\n\n## Notes\nx\n'));
 test('insertItems matches a partial chain and creates the rest', () =>
   expect(applyOps('## Tasks\n- Home\n  - [ ] x ^t1\n', [{ kind: 'insertItems', headings: ['Tasks'], createHeading: 'Tasks', chain: ['Home', 'Garden'], lines: ['- [ ] weed ^t2'] }]))
     .toBe('## Tasks\n- Home\n  - [ ] x ^t1\n  - Garden\n    - [ ] weed ^t2\n'));
@@ -42,13 +42,13 @@ test('ensureMonthSection appends at the end and then insertItems fills it', () =
   expect(applyOps('---\ntype: future-log\n---\n# Future Log\n', [
     { kind: 'ensureMonthSection', month: '2027-01' },
     { kind: 'insertItems', headings: ['2027-01'], createHeading: '2027-01', chain: [], lines: ['- [ ] a ^t1'] },
-  ])).toBe('---\ntype: future-log\n---\n# Future Log\n\n## 2027-01\n- [ ] a ^t1\n'));
+  ])).toBe('---\ntype: future-log\n---\n# Future Log\n\n## 2027-01\n\n- [ ] a ^t1\n'));
 test('preserves CRLF and missing final newline', () =>
   expect(applyOps('a\r\n- [ ] t ^t1', [{ kind: 'replaceLine', id: 't1', line: 1, expect: '- [ ] t ^t1', text: '- [x] t ^t1' }]))
     .toBe('a\r\n- [x] t ^t1'));
 test('insertItems on an empty file', () =>
   expect(applyOps('', [{ kind: 'insertItems', headings: ['Tasks'], createHeading: 'Tasks', chain: [], lines: ['- [ ] a ^t1'] }]))
-    .toBe('## Tasks\n- [ ] a ^t1\n'));
+    .toBe('## Tasks\n\n- [ ] a ^t1\n'));
 test('headingKey ignores case, punctuation, spacing and one trailing s', () => {
   for (const h of ['To-Dos', 'TO DOS', 'todo', 'ToDo:', '✅ Todos', 'to_do']) expect(headingKey(h)).toBe('todo');
   for (const h of ['TASKS', 'Task', 'tasks ']) expect(headingKey(h)).toBe('task');
@@ -58,3 +58,10 @@ test('headingKey ignores case, punctuation, spacing and one trailing s', () => {
 test('insertItems matches heading variants', () =>
   expect(applyOps('# P\n## TO-DOS\n- [ ] x ^t1\n\n## Notes\n', [{ kind: 'insertItems', headings: ['Tasks', 'Todos'], createHeading: 'Tasks', chain: [], lines: ['- [ ] y ^t2'] }]))
     .toBe('# P\n## TO-DOS\n- [ ] x ^t1\n- [ ] y ^t2\n\n## Notes\n'));
+test('insertItems leaves one blank line under the heading of an empty section only', () => {
+  const add = (line: string) => ({ kind: 'insertItems' as const, headings: ['Tasks'], createHeading: 'Tasks', chain: [], lines: [line] });
+  const once = applyOps('## Tasks\n\n## Projects\n', [add('- [ ] a ^t1')]);
+  expect(once).toBe('## Tasks\n\n- [ ] a ^t1\n\n## Projects\n');
+  expect(applyOps(once, [add('- [ ] b ^t2')])).toBe('## Tasks\n\n- [ ] a ^t1\n- [ ] b ^t2\n\n## Projects\n');
+  expect(applyOps('# Log\n', [add('- [ ] a ^t1')])).toBe('# Log\n\n## Tasks\n\n- [ ] a ^t1\n');
+});

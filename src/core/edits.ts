@@ -121,6 +121,7 @@ function insertItems(lines: string[], note: ParsedNote, op: Extract<EditOp, { ki
   }
 
   let at: number;
+  let sectionEmpty = false;
   if (parent) {
     at = lastLineOf(parent) + 1;
   } else {
@@ -128,10 +129,12 @@ function insertItems(lines: string[], note: ParsedNote, op: Extract<EditOp, { ki
     for (let i = end - 1; i > start; i--) {
       if (!isBlank(lines[i])) { at = i + 1; break; }
     }
+    sectionEmpty = at === start + 1;
   }
 
   const base = parent ? leadingWs(parent.raw) + unit : '';
-  const out: string[] = [];
+  // Leave a blank line between the heading and the section's first item.
+  const out: string[] = sectionEmpty ? [''] : [];
   const missing = op.chain.slice(matched);
   missing.forEach((text, k) => out.push(`${base}${unit.repeat(k)}- ${text.trim()}`));
   for (const l of op.lines) {

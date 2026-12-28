@@ -26,7 +26,7 @@ test('appends under the tasks heading, matched case-insensitively', () => {
   expect(p.carried).toBeUndefined();
 });
 test('creates ## Tasks when the page has no tasks heading', () =>
-  expect(applyOps('# Abacus\n', planMigration(src, projCand, { kind: 'park' }, ctx()).edits[0]!.ops)).toBe('# Abacus\n\n## Tasks\n- [ ] task 1 ^t0000\n\t- [ ] sub open ^t0001\n'));
+  expect(applyOps('# Abacus\n', planMigration(src, projCand, { kind: 'park' }, ctx()).edits[0]!.ops)).toBe('# Abacus\n\n## Tasks\n\n- [ ] task 1 ^t0000\n\t- [ ] sub open ^t0001\n'));
 test('keeps grouping below the project link', () => {
   const s = '- [[Area]]\n\t- [[Project Abacus]]\n\t\t- Q2\n\t\t\t- [ ] retro\n';
   const c = collect(s, 3);
