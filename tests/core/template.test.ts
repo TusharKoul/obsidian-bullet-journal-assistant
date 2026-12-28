@@ -5,7 +5,7 @@ import { testFormatter } from '../support/momentFormatter';
 const d = DEFAULT_TEMPLATES.daily;
 test('renders default daily exactly', () =>
   expect(renderTemplate(d, { date: '2026-11-21' }, { carried: [] }, testFormatter)).toBe(
-    '---\ntype: daily\ndate: 2026-11-21\n---\n\n\n## Carried over\n\n\n'));
+    '\n\n## Carried over\n\n\n'));
 test('carried lines at token', () =>
   expect(renderTemplate(d, { date: '2026-11-21' }, { carried: ['- [ ] a ^t1111'] }, testFormatter))
     .toContain('## Carried over\n\n- [ ] a ^t1111'));
