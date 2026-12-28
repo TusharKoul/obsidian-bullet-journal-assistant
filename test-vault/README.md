@@ -39,7 +39,7 @@ The message "Your Obsidian installer is out of date" doesn't stop anything. Rein
 ```
 obsidian vault=test-vault command id=bullet-journal-assistant:open-today          # same as the ribbon button
 obsidian vault=test-vault command id=bullet-journal-assistant:review-unresolved   # Review unresolved tasks
-obsidian vault=test-vault read path="Journal/Daily/2026-11-21.md"                 # print a note
+obsidian vault=test-vault read path="Journal/Daily/2026-11-19 (Thursday).md"      # print a note
 ```
 
 Review modals still need keyboard input in the app.
