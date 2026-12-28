@@ -3,9 +3,7 @@ import type { ListItem, ParsedNote } from './types';
 
 export type EditOp =
   | { kind: 'replaceLine'; id?: string; line: number; expect: string; text: string }
-  | { kind: 'insertItems'; headings: string[]; createHeading: string; chain: string[]; lines: string[];
-      /** Leave a blank line under the heading when the section is still empty. */
-      gap?: boolean }
+  | { kind: 'insertItems'; headings: string[]; createHeading: string; chain: string[]; lines: string[] }
   | { kind: 'ensureMonthSection'; month: string };
 
 export interface FileEdit { path: string; createIfMissing?: string; ops: EditOp[] }
@@ -135,7 +133,8 @@ function insertItems(lines: string[], note: ParsedNote, op: Extract<EditOp, { ki
   }
 
   const base = parent ? leadingWs(parent.raw) + unit : '';
-  const out: string[] = op.gap && sectionEmpty ? [''] : [];
+  // Leave a blank line between the heading and the section's first item.
+  const out: string[] = sectionEmpty ? [''] : [];
   const missing = op.chain.slice(matched);
   missing.forEach((text, k) => out.push(`${base}${unit.repeat(k)}- ${text.trim()}`));
   for (const l of op.lines) {

@@ -24,7 +24,7 @@ test('renderCarried nests deeper chains under shared prefixes', () =>
   ])).toEqual(['- A', '\t- B', '\t\t- [ ] x ^t1', '\t- [ ] y ^t2']));
 test('carriedEdit inserts each block under Carried over', () => {
   const e = carriedEdit('D/2026-11-21.md', [{ chain: ['[[P]]'], lines: ['- [ ] a ^t1'] }, { chain: ['[[P]]'], lines: ['- [ ] b ^t2'] }]);
-  expect(applyOps('# Today\n\n## Carried over\n', e.ops)).toBe('# Today\n\n## Carried over\n- [[P]]\n\t- [ ] a ^t1\n\t- [ ] b ^t2\n');
+  expect(applyOps('# Today\n\n## Carried over\n', e.ops)).toBe('# Today\n\n## Carried over\n\n- [[P]]\n\t- [ ] a ^t1\n\t- [ ] b ^t2\n');
 });
 test('session commits only decided tasks, in order', () => {
   const s = new ReviewSession(threeCandidates, contents, ctx());
