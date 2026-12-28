@@ -166,8 +166,6 @@ type: future-log
 ```
 Month sections (`## 2027-01`) are added in date order as they're needed.
 
-In the monthly and future logs, the plugin leaves a blank line between a heading and the first task it adds under it.
-
 **Default project template** (used by a "New project" command, which creates `Projects/<Name>/<Name>.md`)
 ```markdown
 ---
