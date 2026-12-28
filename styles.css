@@ -126,6 +126,10 @@ input.bujo-invalid {
   flex-wrap: wrap;
   gap: var(--size-4-2);
 }
+/* A select is as wide as its longest option, and project tasks have an extra one. Keep every row the same. */
+.bujo-review .bujo-review-controls select.dropdown {
+  width: 11em;
+}
 .bujo-review .bujo-review-value:empty {
   display: none;
 }
