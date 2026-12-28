@@ -58,3 +58,10 @@ test('headingKey ignores case, punctuation, spacing and one trailing s', () => {
 test('insertItems matches heading variants', () =>
   expect(applyOps('# P\n## TO-DOS\n- [ ] x ^t1\n\n## Notes\n', [{ kind: 'insertItems', headings: ['Tasks', 'Todos'], createHeading: 'Tasks', chain: [], lines: ['- [ ] y ^t2'] }]))
     .toBe('# P\n## TO-DOS\n- [ ] x ^t1\n- [ ] y ^t2\n\n## Notes\n'));
+test('insertItems with gap leaves one blank line under the heading of an empty section only', () => {
+  const add = (line: string) => ({ kind: 'insertItems' as const, headings: ['Tasks'], createHeading: 'Tasks', chain: [], lines: [line], gap: true });
+  const once = applyOps('## Tasks\n\n## Projects\n', [add('- [ ] a ^t1')]);
+  expect(once).toBe('## Tasks\n\n- [ ] a ^t1\n\n## Projects\n');
+  expect(applyOps(once, [add('- [ ] b ^t2')])).toBe('## Tasks\n\n- [ ] a ^t1\n- [ ] b ^t2\n\n## Projects\n');
+  expect(applyOps('# Log\n', [add('- [ ] a ^t1')])).toBe('# Log\n\n## Tasks\n\n- [ ] a ^t1\n');
+});

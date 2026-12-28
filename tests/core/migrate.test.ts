@@ -70,3 +70,9 @@ test('destination edits precede source edits', () => {
 });
 test('throws when the source line changed', () =>
   expect(() => planMigration(src.replace('bank', 'bank!'), cand(4), { kind: 'today' }, ctx())).toThrow(EditConflictError));
+test('month and future leave a blank line under the heading', () => {
+  const month = planMigration(src, cand(4), { kind: 'month', revisit: null }, ctx());
+  expect(applyOps('# Nov\n\n## Tasks\n\n\n## Projects\n', month.edits[0]!.ops)).toBe('# Nov\n\n## Tasks\n\n- [ ] bank ^t9999\n\n\n## Projects\n');
+  const future = planMigration(src, cand(4), { kind: 'future', month: '2027-01' }, ctx());
+  expect(applyOps('# Future Log\n', future.edits[0]!.ops)).toBe('# Future Log\n\n## 2027-01\n\n- [ ] bank ^t9999\n');
+});

@@ -88,6 +88,11 @@ input.bujo-invalid {
 }
 
 /* Task review modal. */
+/* Wider than Obsidian's default 560px so the title, action and month/date input share one line.
+   Obsidian's own max-width still caps it on small windows. */
+.modal.bujo-review {
+  --dialog-width: 700px;
+}
 .bujo-review .bujo-review-progress {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);

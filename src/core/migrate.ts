@@ -111,7 +111,7 @@ export function planMigration(sourceContent: string, cand: Candidate, d: Decisio
     }
     return { edits: [
       { path: ctx.paths.monthly, createIfMissing: ctx.createContent.monthly,
-        ops: [{ kind: 'insertItems', headings: ['Tasks'], createHeading: 'Tasks', chain: cand.chain, lines: copyLines(nodes, d.revisit) }] },
+        ops: [{ kind: 'insertItems', headings: ['Tasks'], createHeading: 'Tasks', chain: cand.chain, lines: copyLines(nodes, d.revisit), gap: true }] },
       source(nodes, 'migrated'),
     ] };
   }
@@ -119,7 +119,7 @@ export function planMigration(sourceContent: string, cand: Candidate, d: Decisio
   const m = d.month;
   return { edits: [
     { path: ctx.paths.future, createIfMissing: ctx.createContent.future,
-      ops: [{ kind: 'ensureMonthSection', month: m }, { kind: 'insertItems', headings: [m], createHeading: m, chain: cand.chain, lines: copyLines(nodes, null) }] },
+      ops: [{ kind: 'ensureMonthSection', month: m }, { kind: 'insertItems', headings: [m], createHeading: m, chain: cand.chain, lines: copyLines(nodes, null), gap: true }] },
     source(nodes, 'scheduled'),
   ] };
 }
