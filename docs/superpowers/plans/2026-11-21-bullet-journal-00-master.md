@@ -23,6 +23,7 @@
 | 5 | `…-05-monthly-review.md` | run the four-group monthly review, future-log resurfacing, resume, auto-trigger |
 | 6 | `…-06-completion-sync.md` | sync hand-ticked `[ ]`↔`[x]` across copies |
 | 7 | `…-07-import.md` | import old notes into the daily review |
+| 8 | `2026-12-28-…-08-production-ready.md` | report problems in one click with a debug report; start fast in large vaults; ship through tagged releases, BRAT and the community directory |
 
 Run phases in order. Each phase ends with `npm test` and `npm run build` green, plus a manual check in `test-vault/`.
 
