@@ -1,10 +1,10 @@
-# Phase 8 — Make Production Ready
+# Phase 9 — Public Release
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phases 1–4. Tasks 1–3 don't depend on Phases 5–7. Task 6 runs last, after every phase you plan to ship.
+> Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phase 8 (the dogfood release). Tasks 1–3 don't depend on Phases 6–7. Task 6 runs last, after every phase you plan to ship.
 
-**Goal:** When something goes wrong, the user sees what failed and can report it in one click with everything needed to fix it. The plugin starts fast in a large vault, works on Windows and alongside common plugins, and ships through tagged releases that BRAT and the community directory can install.
+**Goal:** When something goes wrong, the user sees what failed and can report it in one click with everything needed to fix it. The plugin starts fast in a large vault, works on Windows and alongside common plugins, passes the community directory's lint, and is listed in the directory.
 
 **Architecture:** A pure core module holds the in-memory log, the error formatting, the debug report and the GitHub issue link. The plugin keeps one logger on the plugin instance and routes every failure through one `reportFailure` helper. That helper logs the error and shows a Notice with a "Report" button. The button opens a prefilled GitHub issue in the user's browser. The plugin itself still makes no network calls.
 
@@ -128,7 +128,7 @@ Moved from the backlog: "Index only files that contain task IDs".
 - Test: `tests/plugin/indexService.test.ts`
 
 **Behavior:**
-- Build the index inside `app.workspace.onLayoutReady`, not during `onload`, so the plugin doesn't slow Obsidian's startup.
+- The index already builds inside `app.workspace.onLayoutReady`, so it doesn't slow Obsidian's startup. Keep it there.
 - Today `IndexService.build()` reads every markdown file in the vault at once (`cachedRead` through `Promise.all`). Only tasks with an ID go into the index, and Obsidian's metadata cache already records each file's `^id` blocks (`getFileCache(f)?.blocks`). Skip a file whose cache entry exists and has no blocks. Read files whose cache entry is missing, because the metadata cache can be incomplete right after startup. We can't limit indexing to the journal and projects folders, because notes with `type: project` can live anywhere.
 - Read in batches of 50 instead of starting every read at once.
 - Log the file count, the number of files read and the duration at `info`.
@@ -157,24 +157,21 @@ Moved from the backlog: "Show a one-time Notice when Obsidian's core Daily notes
 
 ---
 
-### Task 5: Lint, CI and releases
+### Task 5: Lint and CI
 
 Moved from the backlog: "Pin the Node version and move to Node 26."
 
 **Files:**
-- Create: `.nvmrc`, `eslint.config.mjs`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `scripts/version-bump.mjs`, `LICENSE`, `CHANGELOG.md`
-- Modify: `package.json`, `package-lock.json`, `README.md`
+- Create: `.nvmrc`, `eslint.config.mjs`, `.github/workflows/ci.yml`, `LICENSE` (unless Phase 8 added it)
+- Modify: `package.json`, `package-lock.json`, `.github/workflows/release.yml`, `README.md`
 
 **Steps:**
 - [ ] **Pin Node 26.** Add `.nvmrc` with `26` and `"engines": { "node": ">=26.15.1" }`. Every 26.x before 26.15.1 has a critical `JSON.parse` vulnerability (CVE-2026-143945, [advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability)). Bump `@types/node` from `^22.0.0` to `^26`. `nvm use` picks the newest 26.x already installed, so check `node --version`. This only affects tooling; the plugin runs in Obsidian's runtime.
 - [ ] **Lint.** Add `eslint`, `eslint-plugin-obsidianmd` and `typescript-eslint` with the plugin's `recommended` config, ignoring `main.js`, `esbuild.config.mjs` and `scripts/`. Add `npm run lint`. Fix what it reports. The directory's automated review runs the same checks on every release, so a clean lint means releases won't be pulled from search.
-- [ ] **CI** (`ci.yml`): on pull requests and pushes to `main`, `actions/setup-node` with `node-version-file: .nvmrc`, then `npm ci`, `npm run lint`, `npm test`, `npm run build`.
-- [ ] **Version bump** (`scripts/version-bump.mjs`, run by `npm version`'s `version` hook): copies `package.json`'s version into `manifest.json`, adds `"<version>": "<minAppVersion>"` to `versions.json` and stages both. Versions are `x.y.z` with no `v` prefix, because Obsidian matches the tag to `manifest.json`. Set `tag-version-prefix=""` in `.npmrc`.
-- [ ] **Release** (`release.yml`): on a pushed tag `*.*.*`, build and create a GitHub release with `main.js`, `manifest.json` and `styles.css` attached. The release notes are the tag's `CHANGELOG.md` section.
-- [ ] **LICENSE.** `package.json` says MIT, but the repo has no LICENSE file. Add the MIT text with the copyright holder's name.
-- [ ] **README: installing.** Add an "Install with BRAT" section (BRAT plugin → Add beta plugin → this repo's URL) and a "Reporting problems" section that points to the Report a problem command.
-- [ ] **Dry run:** `npm version prerelease --preid beta` on a branch, push the tag, and check that the release has all three files and that BRAT installs it into a fresh vault. Delete the test release and tag afterwards.
-- [ ] **Commit.** `chore: lint, CI, release workflow, LICENSE and Node 26`
+- [ ] **CI** (`ci.yml`): on pull requests and pushes to `main`, `actions/setup-node` with `node-version-file: .nvmrc`, then `npm ci`, `npm run lint`, `npm test`, `npm run build`. Switch Phase 8's `release.yml` to `node-version-file: .nvmrc` and add `npm run lint` to it.
+- [ ] **LICENSE.** Skip if Phase 8 made the repository public and added it. Otherwise add the MIT text with the copyright holder's name; `package.json` already says MIT.
+- [ ] **README: reporting problems.** Point the tester guide's "Reporting a problem" section at the Report a problem command, and keep the console steps as a fallback.
+- [ ] **Commit.** `chore: lint, CI and Node 26`
 
 ---
 
@@ -186,7 +183,7 @@ Run this after the last phase you want in the first public version. Skip it if t
 - [ ] `npm run lint` is clean, and a preview scan of `main` in the [developer dashboard](https://community.obsidian.md/) passes.
 - [ ] `manifest.json`: the description starts with a verb, is at most 250 characters and ends with a period. No `fundingUrl` unless you take donations. The `id` doesn't contain `obsidian`.
 - [ ] README: what the plugin does, screenshots of today's note, the review modal and the settings, a getting-started section (start date, folders, templates), the privacy rule from this plan, and a note that every file stays plain Markdown if the plugin is removed.
-- [ ] Release `1.0.0` with Task 5's workflow, then submit the repo from the developer dashboard and fix anything the automated review reports.
+- [ ] Release `1.0.0` with Phase 8's release workflow, then submit the repo from the developer dashboard and fix anything the automated review reports.
 - [ ] Announce it in the forum's Share & showcase category, and watch GitHub Issues, the forum thread and r/ObsidianMD for reports.
 
 ---
