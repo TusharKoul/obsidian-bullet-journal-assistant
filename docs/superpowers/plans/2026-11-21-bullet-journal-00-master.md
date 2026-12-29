@@ -26,7 +26,7 @@
 | 8 | `2026-12-29-…-08-dogfood-release.md` | reach chosen testers through tagged GitHub releases and BRAT, with a tester guide and settings for unbuilt features hidden |
 | 9 | `2026-12-28-…-09-public-release.md` | report problems in one click with a debug report; start fast in large vaults; pass lint and CI; get listed in the community directory |
 
-Run phases in order, except that Phase 8 needs only Phases 1–5: Phases 6 and 7 can land before or after it, and reach testers in a later dogfood release. Each phase ends with `npm test` and `npm run build` green, plus a manual check in `test-vault/`.
+Run phases in order, except that Phase 8 needs only Phases 1–4 and comes next. Phases 5–7 reach testers in later dogfood releases, starting with Phase 5. Each phase ends with `npm test` and `npm run build` green, plus a manual check in `test-vault/`.
 
 **How this differs from the suggested phasing, and why:**
 - **The ID index moved from phase 6 to phase 3.** The daily review already needs it to remove duplicates, to show "migrated N times", and to apply Done/Drop to every copy (§8, §8a). Phase 6 keeps only the watcher.

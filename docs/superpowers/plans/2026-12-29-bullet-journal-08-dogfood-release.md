@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phases 1–5. Doesn't need Phases 6 or 7.
+> Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phases 1–4, which are built. Doesn't need Phases 5, 6 or 7.
 
 **Goal:** A few chosen testers install the plugin with BRAT, journal with it in their own vault, get each new version automatically, and know how to tell you when something goes wrong. Logging, one-click reports, large-vault tuning and the community directory wait for Phase 9.
 
@@ -13,7 +13,7 @@
 | Phase | In the dogfood build? | Why |
 |---|---|---|
 | 1–4, rename daily notes | Yes (built) | Daily notes, the daily review and projects are the product. |
-| 5 Monthly review | **Yes, build it first** | Without it, tasks leave the review. The daily review reads only the current month's log, so tasks sent to "This month" drop out on the 1st of the next month. Tasks sent to "Future" never come back. Phase 5's groups 1 and 3 bring them back. A tester who starts in late December hits this within days. |
+| 5 Monthly review | No, first update after the release | Accepted gap: without it, the daily review reads only the current month's log. "This month" tasks still open when the month ends, or given a revisit date in a later month, don't come back. "Future" tasks don't come back either. The tasks stay in their notes, and the tester guide says to check them by hand (Task 4). Phase 5 reads every earlier monthly log and all past-due Future Log sections, so it picks up whatever was left behind. |
 | 6 Completion sync | No | After a review, each task has one open copy, so ticking it is enough. Without sync, ticking an older copy by hand doesn't update the others. |
 | 7 Import old notes | No | Testers start from their start date. |
 | 9 Public release | No | Testers report problems by message. The index already builds after layout is ready, so a large vault doesn't slow Obsidian's startup. |
@@ -23,13 +23,13 @@
 ### Task 1: Hide settings for features that aren't built
 
 **Files:**
-- Modify: `src/plugin/settings.ts`, `README.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-06-completion-sync.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-07-import.md`
+- Modify: `src/plugin/settings.ts`, `README.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-05-monthly-review.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-06-completion-sync.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-07-import.md`
 
 **Steps:**
-- [ ] Remove the "Completion sync" toggle and the "Import filename formats" field from the settings tab. A tester who turns on Completion sync today sees nothing happen. Keep both fields in `settingsModel.ts`, so saved settings and defaults don't change.
-- [ ] In Phase 6 Task 2 and Phase 7 Task 2, add `src/plugin/settings.ts` to the files, with the step "show the setting Phase 8 hid".
-- [ ] README: drop both settings from the Settings line.
-- [ ] **Manual check:** the settings tab shows neither row. "Run monthly review automatically" is still there.
+- [ ] Remove the "Run monthly review automatically" and "Completion sync" toggles and the "Import filename formats" field from the settings tab. None of them does anything yet. Keep all three fields in `settingsModel.ts`, so saved settings and defaults don't change.
+- [ ] In Phase 5 Task 3, Phase 6 Task 2 and Phase 7 Task 2, add `src/plugin/settings.ts` to the files, with the step "show the setting Phase 8 hid".
+- [ ] README: drop all three settings from the Settings line.
+- [ ] **Manual check:** the settings tab shows none of the three rows.
 - [ ] **Commit.** `feat(plugin): hide settings for features that aren't built yet`
 
 ---
@@ -68,9 +68,10 @@ The repository is private, and BRAT downloads from GitHub releases. Pick one and
 
 Add these sections above Development:
 - [ ] **Install with BRAT:** install BRAT from Community plugins, run "BRAT: Add a beta plugin for testing", paste the repo URL, keep "Enable after installing" on. With Task 3 option B, first add the token in BRAT's settings. Keep BRAT's "Auto-update plugins at startup" on to get new versions.
-- [ ] **Before you start:** back up the vault (or use Obsidian Sync or git history). The plugin edits notes, but only a task's marker, block ID and revisit date, and it never deletes a line. It's desktop only. If Obsidian's core Daily notes plugin is on, its button creates notes in a different folder; use the Bullet Journal ribbon button or turn off Daily notes.
-- [ ] **Getting started:** what the start date does, the default folders, Open today, Review unresolved tasks, and the monthly review on the first day of each month.
-- [ ] **Not in this version:** completion sync, importing old notes, and untested setups (Windows, Templater, Periodic Notes, themes with custom checkboxes).
+- [ ] **Before you start:** back up the vault (or use Obsidian Sync or git history). The plugin adds lines to your notes and changes a task's marker, block ID and revisit date. It never deletes a line. It's desktop only. If Obsidian's core Daily notes plugin is on, its button creates notes in a different folder; use the Bullet Journal ribbon button or turn off Daily notes.
+- [ ] **Getting started:** what the start date does, the default folders, Open today, and Review unresolved tasks.
+- [ ] **Check by hand each month:** there's no monthly review yet, so on the 1st, open last month's log (`Journal/Monthly/YYYY-MM.md`) and `Journal/Future Log.md`, and cut and paste the tasks you still want into today's note. When you choose "This month", pick a revisit date before the month ends. The default is 7 days ahead, so in the last week of a month it lands in the next month and the task won't come back.
+- [ ] **Not in this version:** the monthly review, completion sync, importing old notes, and untested setups (Windows, Templater, Periodic Notes, themes with custom checkboxes).
 - [ ] **Reporting a problem:** tell us what you did, what you expected and what happened, the Notice text, and the plugin version (Settings → Community plugins). For errors, open View → Toggle Developer Tools → Console and copy the lines that start with `Bullet Journal:`. They can contain file paths, so check before sending. Give the channel: GitHub Issues with option A, otherwise the chat you share with testers.
 - [ ] **Commit.** `docs: tester guide`
 
