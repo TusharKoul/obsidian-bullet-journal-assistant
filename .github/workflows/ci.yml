@@ -18,6 +18,7 @@ jobs:
           node-version-file: .nvmrc
           # Otherwise it uses the runner's cached 26.x, which can be older than package.json allows.
           check-latest: true
+      # "Clean install": installs the exact versions in package-lock.json. `npm install` could change them.
       - run: npm ci
       - run: npm run lint
       - run: npm test
