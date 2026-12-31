@@ -4,118 +4,54 @@
 >
 > Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phase 8 (the dogfood release). Tasks 1–3 don't depend on Phases 5–7. Task 6 runs last, after every phase you plan to ship.
 
-**Goal:** When something goes wrong, the user sees what failed and can report it in one click with everything needed to fix it. The plugin starts fast in a large vault, works on Windows and alongside common plugins, passes the community directory's lint, and is listed in the directory.
+**Goal:** When something goes wrong, the user sees what failed and can report it as a GitHub issue. The plugin starts fast in a large vault, works on Windows and alongside common plugins, passes the community directory's lint, and is listed in the directory.
 
-**Architecture:** A pure core module holds the in-memory log, the error formatting, the debug report and the GitHub issue link. The plugin keeps one logger on the plugin instance and routes every failure through one `reportFailure` helper. That helper logs the error and shows a Notice with a "Report" button. The button opens a prefilled GitHub issue in the user's browser. The plugin itself still makes no network calls.
+**Architecture:** A pure core function builds a link to GitHub's new-issue page with the details filled in. A "Report a problem" command and a "Report" button on failure Notices open that link in the user's browser. The user finishes the issue there and submits it from their own GitHub account. The plugin makes no network calls and keeps no logs.
 
 **Tech Stack:** as Phase 1, plus GitHub Actions, `eslint` 9 with `eslint-plugin-obsidianmd`, and `typescript-eslint` 8.
 
-**Why no crash analytics:** Obsidian's [developer policies](https://docs.obsidian.md/Developer+policies) forbid client-side telemetry for directory plugins, and the master plan forbids network calls. Users report problems by choice. This phase makes reporting take one click and makes each report complete.
-
-**Privacy rule (new global constraint):** logs and reports never contain task text, note content or block contents. They may contain file paths, task IDs, counts, settings and error messages. Every `log` call follows this rule. Paths can still be personal, so the user always sees the full report in the GitHub issue form before submitting it.
+**Privacy rule (new global constraint):** reports never contain task text or note content. They hold the error, the plugin and Obsidian versions and the OS. An error can include a file path. GitHub receives the prefilled text when the page opens, and the issue is public once submitted if the repository is public.
 
 ---
 
-### Task 1: Log buffer, error formatting and the report (core)
+### Task 1: Issue link (core)
 
 **Files:**
-- Create: `src/core/diagnostics.ts`
-- Modify: `src/core/index.ts` (export it)
-- Test: `tests/core/diagnostics.test.ts`
+- Create: `src/core/report.ts`
+- Modify: `src/core/index.ts` (export it), `src/core/taskLine.ts`
+- Test: `tests/core/report.test.ts`
 
 **Interfaces:**
-- Produces:
-  - `type LogLevel = 'debug' | 'info' | 'warn' | 'error'`; `interface LogEntry { time: string /* ISO timestamp */; level: LogLevel; message: string }`.
-  - `class LogBuffer { constructor(capacity = 200); add(level: LogLevel, message: string, time: string): void; entries(): LogEntry[] /* oldest first */ }`. When full, the oldest entry is dropped.
-  - `formatError(err: unknown): string`. For an `Error`, returns its `name: message` plus the first 5 stack lines. For anything else, `String(err)`.
-  - `interface ReportInfo { pluginVersion: string; obsidianVersion: string; os: string; settings: Record<string, unknown>; logs: LogEntry[]; context?: string /* what failed, e.g. "Saving the daily review" */; error?: string /* formatError output */ }`.
-  - `buildReport(info: ReportInfo): string`. Markdown with sections in this order: `### What happened` (an empty prompt for the user, as an HTML comment), `### Error` (only with `context`/`error`, in a code block), `### Environment` (a list of the plugin version, Obsidian version and OS), `### Settings` (JSON in a code block), `### Recent log` (one `time level message` line per entry, in a code block).
-  - `issueUrl(repo: string, title: string, info: ReportInfo, maxLength = 7500): string`. Returns `https://github.com/${repo}/issues/new?title=…&body=…`, both URL-encoded. If the URL is longer than `maxLength`, the function drops the oldest log entries one at a time until it fits, then adds the line `(N older log lines left out)` above the log. Long URLs fail in some browsers and on GitHub.
+- `interface ReportInfo { pluginVersion: string; obsidianVersion: string; os: string; error?: string }`.
+- `issueUrl(info: ReportInfo): string`. Returns `https://github.com/TusharKoul/obsidian-bullet-journal-assistant/issues/new?title=…&body=…`, both URL-encoded. The title is `Problem report`. The body starts with an HTML comment, which users see while editing but not in the submitted issue: "This issue will be public. Remove anything private, such as file paths, and check that screenshots don't show private notes. To add a screenshot, paste it or drag it in here." It then asks "What did you do?", "What did you expect?" and "What happened instead?", then lists the versions and OS, then shows the error in a code block if there is one.
+- `taskLine.ts` throws `Not a task line: ${raw}`, which would put task text in a report. Change the message to `Not a task line`.
 
-- [ ] **Step 1: Write failing tests**
-
-```ts
-test('LogBuffer drops the oldest entry when full', () => {
-  const b = new LogBuffer(2);
-  b.add('info', 'a', 't1'); b.add('warn', 'b', 't2'); b.add('error', 'c', 't3');
-  expect(b.entries().map(e => e.message)).toEqual(['b', 'c']);
-});
-test('formatError keeps name, message and at most 5 stack lines', () => {
-  const e = new TypeError('boom');
-  e.stack = ['TypeError: boom', ...Array.from({ length: 9 }, (_, i) => `    at f${i}`)].join('\n');
-  expect(formatError(e)).toBe(['TypeError: boom', '    at f0', '    at f1', '    at f2', '    at f3', '    at f4'].join('\n'));
-  expect(formatError('plain')).toBe('plain');
-});
-const info: ReportInfo = {
-  pluginVersion: '0.2.0', obsidianVersion: '1.10.3', os: 'macOS',
-  settings: { dailyFolder: 'Journal/Daily' },
-  logs: [{ time: '2026-12-28T09:00:00Z', level: 'error', message: 'edit failed: Journal/Daily/2026-12-27.md' }],
-  context: 'Saving the daily review', error: 'Error: disk full',
-};
-test('buildReport has every section in order', () => {
-  const r = buildReport(info);
-  const at = (s: string) => r.indexOf(s);
-  expect(at('### What happened')).toBeLessThan(at('### Error'));
-  expect(at('### Error')).toBeLessThan(at('### Environment'));
-  expect(at('### Environment')).toBeLessThan(at('### Settings'));
-  expect(at('### Settings')).toBeLessThan(at('### Recent log'));
-  expect(r).toContain('Saving the daily review');
-  expect(r).toContain('0.2.0');
-  expect(r).toContain('"dailyFolder": "Journal/Daily"');
-  expect(r).toContain('2026-12-28T09:00:00Z error edit failed: Journal/Daily/2026-12-27.md');
-});
-test('buildReport leaves out the Error section without an error', () =>
-  expect(buildReport({ ...info, context: undefined, error: undefined })).not.toContain('### Error'));
-test('issueUrl encodes title and body', () => {
-  const u = new URL(issueUrl('me/repo', 'Review failed & more', info));
-  expect(u.origin + u.pathname).toBe('https://github.com/me/repo/issues/new');
-  expect(u.searchParams.get('title')).toBe('Review failed & more');
-  expect(u.searchParams.get('body')).toBe(buildReport(info));
-});
-test('issueUrl drops the oldest log lines to fit and says how many', () => {
-  const logs = Array.from({ length: 300 }, (_, i) => ({ time: 't', level: 'info' as const, message: `line ${i} ${'x'.repeat(40)}` }));
-  const u = issueUrl('me/repo', 'T', { ...info, logs });
-  expect(u.length).toBeLessThanOrEqual(7500);
-  const body = new URL(u).searchParams.get('body')!;
-  expect(body).toContain('line 299');
-  expect(body).not.toContain('line 0 ');
-  expect(body).toMatch(/\(\d+ older log lines left out\)/);
-});
-```
-
-- [ ] **Step 2: Run → FAIL.** **Step 3: Implement.** **Step 4: Run → PASS.** **Step 5: Commit.** `feat(core): log buffer, debug report and issue link`
+- [ ] **Step 1: Write a failing test:** the decoded body holds the public-issue warning, the versions, the OS and an error containing `&`, `#` and a newline, and has no error block when `error` is missing.
+- [ ] **Step 2: Implement.** **Step 3: `npm test`** green.
+- [ ] **Step 4: Commit.** `feat(core): prefilled GitHub issue link`
 
 ---
 
-### Task 2: Logger, failure Notices and the report commands (plugin)
+### Task 2: Report button and command (plugin)
 
 **Files:**
-- Create: `src/plugin/log.ts`
-- Modify: `src/plugin/main.ts`, `src/plugin/settingsModel.ts`, `src/plugin/settings.ts`, `src/plugin/openToday.ts`, `src/plugin/dailyReview.ts`, `src/plugin/indexService.ts`, `src/plugin/projects.ts`, `src/plugin/renameDailyNotes.ts`, `README.md`, `.github/ISSUE_TEMPLATE/bug_report.md` (create)
-- Test: `tests/plugin/settingsModel.test.ts` (the new setting merges and defaults to `false`)
+- Create: `src/plugin/report.ts`
+- Modify: `src/plugin/main.ts`, `src/plugin/openToday.ts`, `src/plugin/dailyReview.ts`, `src/plugin/indexService.ts`, `src/plugin/projects.ts`
 
 **Interfaces:**
-- Consumes: Task 1.
-- Produces:
-  - Setting `debugLogging: boolean`, default `false`. Settings tab: a "Debug logging" toggle with the description "Keep detailed logs for bug reports. Turn on, reproduce the problem, then run Report a problem."
-  - `class Logger { constructor(isDebug: () => boolean); debug/info/warn/error(message: string, err?: unknown): void; entries(): LogEntry[] }`. Every call goes into a `LogBuffer` and to `console` with the `Bullet Journal:` prefix. `debug` does nothing while the setting is off. With `err`, the message gets `: ${formatError(err)}` appended.
-  - `plugin.log: Logger`, created first in `onload`.
-  - `reportFailure(plugin, what: string, err: unknown, consequence?: string): void`. It replaces every `console.error` + `new Notice` pair in `src/plugin/`. It logs at `error`, then shows a Notice for 15 s built from a `DocumentFragment`: `Bullet Journal: ${what} failed: ${message}. ${consequence ?? ''}` and a "Report" button. The button calls `openIssue(plugin, what, err)`. `EditConflictError` is an expected outcome, not a bug, so it keeps its current Notice without a button and is logged at `warn`.
-  - `debugReport(plugin, context?, err?): ReportInfo`. It gathers `plugin.manifest.version`, `apiVersion` from `obsidian`, the OS from `Platform` (`macOS`, `Windows` or `Linux`), `plugin.settings` and `plugin.log.entries()`.
-  - `openIssue(plugin, context?, err?)`: `window.open(issueUrl(REPO, title, debugReport(...)))`. The title is `${context} failed` or `Problem report`. `REPO = 'TusharKoul/obsidian-bullet-journal-assistant'`.
-  - Command `report-problem`, "Report a problem": `openIssue(plugin)`.
-  - Command `copy-debug-info`, "Copy debug info": `navigator.clipboard.writeText(buildReport(debugReport(plugin)))`, then `Notice('Debug info copied.')`.
-  - `debug` calls at the main steps: index build (file count and duration), review start (candidate count), commit (edit count per file), rename plan (count). They log paths and counts only, never task text.
-  - The issue template asks "What did you do?", "What did you expect?", "What happened instead?" and has a field for the pasted debug info.
+- `openIssue(plugin, error?: string): void`. Opens `issueUrl(...)` with `window.open`, using `plugin.manifest.version`, `apiVersion` from `obsidian` and the OS from `Platform`.
+- `reportFailure(plugin, message: string, err: unknown): void`. Calls `console.error` as today, then shows `message` in a 15-second Notice with a "Report" button. The button calls `openIssue` with the error's name, message and first 5 stack lines.
+- Use `reportFailure` wherever a caught error has both a `console.error` and a Notice today, keeping the Notice text. Use it for a failed index build too, which shows no Notice today.
+- `EditConflictError` is expected when a note changes during a review, and its message can contain task text. It keeps its plain Notice with no Report button.
+- `renameDailyNotes.ts` stays as it is: one summary Notice for all files.
+- Command `report-problem`, "Report a problem": `openIssue(plugin)`.
 
 - [ ] **Step 1: Implement.** **Step 2: `npm test && npm run build`** green.
 - [ ] **Step 3: Manual check in `test-vault/`:**
-  - Make a review commit fail, for example by making today's note read-only (`chmod a-w`) and choosing Today → the Notice shows what failed and a Report button. Clicking it opens a GitHub issue form with the error, versions, settings and recent log filled in. No task text appears anywhere in the body.
-  - Edit a note during a review so a conflict happens → the conflict Notice has no Report button.
-  - "Copy debug info" → the clipboard holds the same report without an Error section.
-  - Debug logging off → the report has no `debug` lines. On, then run a review → it does.
-  - `grep -rn "console\." src/plugin` finds only `log.ts`.
-- [ ] **Step 4: Commit.** `feat(plugin): report-a-problem flow, logger and debug logging`
+  - Make today's note read-only (`chmod a-w`) and choose Today in a review → the Notice has a Report button, which opens a GitHub issue with the error, versions and OS filled in and no task text.
+  - Edit a note during a review so a conflict happens → the Notice has no Report button.
+  - Run "Report a problem" → the same issue form opens without an error.
+- [ ] **Step 4: Commit.** `feat(plugin): report a problem as a GitHub issue`
 
 ---
 
@@ -131,7 +67,6 @@ Moved from the backlog: "Index only files that contain task IDs".
 - The index already builds inside `app.workspace.onLayoutReady`, so it doesn't slow Obsidian's startup. Keep it there.
 - Today `IndexService.build()` reads every markdown file in the vault at once (`cachedRead` through `Promise.all`). Only tasks with an ID go into the index, and Obsidian's metadata cache already records each file's `^id` blocks (`getFileCache(f)?.blocks`). Skip a file whose cache entry exists and has no blocks. Read files whose cache entry is missing, because the metadata cache can be incomplete right after startup. We can't limit indexing to the journal and projects folders, because notes with `type: project` can live anywhere.
 - Read in batches of 50 instead of starting every read at once.
-- Log the file count, the number of files read and the duration at `info`.
 
 - [ ] **Step 1: Write a failing test** in `indexService.test.ts`: with one file whose cache has blocks, one whose cache has no blocks and one with no cache entry, the build reads the first and third files only.
 - [ ] **Step 2: Implement.** **Step 3: `npm test && npm run build`** green.

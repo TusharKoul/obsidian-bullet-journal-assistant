@@ -4,7 +4,7 @@
 >
 > Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phases 1–4, which are built. Doesn't need Phases 5, 6 or 7.
 
-**Goal:** A few chosen testers install the plugin with BRAT, journal with it in their own vault, get each new version automatically, and know how to tell you when something goes wrong. Logging, one-click reports, large-vault tuning and the community directory wait for Phase 9.
+**Goal:** A few chosen testers install the plugin with BRAT, journal with it in their own vault, get each new version automatically, and know how to tell you when something goes wrong. The in-app Report button, large-vault tuning and the community directory wait for Phase 9.
 
 **Tech Stack:** as Phase 1, plus GitHub Actions.
 
@@ -73,7 +73,7 @@ Add these sections above Development:
 - [ ] **Getting started:** what the start date does, the default folders, Open today, and Review unresolved tasks.
 - [ ] **Check by hand each month:** there's no monthly review yet, so on the 1st, open last month's log (`Journal/Monthly/YYYY-MM.md`) and `Journal/Future Log.md`, and cut and paste the tasks you still want into today's note. When you choose "This month", pick a revisit date before the month ends. The default is 7 days ahead, so in the last week of a month it lands in the next month and the task won't come back.
 - [ ] **Not in this version:** the monthly review, completion sync, importing old notes, and untested setups (Windows, Templater, Periodic Notes, themes with custom checkboxes).
-- [ ] **Reporting a problem:** tell us what you did, what you expected and what happened, the Notice text, and the plugin version (Settings → Community plugins). For errors, open View → Toggle Developer Tools → Console and copy the lines that start with `Bullet Journal:`. They can contain file paths, so check before sending. Give the channel: GitHub Issues with option A, otherwise the chat you share with testers.
+- [ ] **Reporting a problem:** tell us what you did, what you expected and what happened, the Notice text, and the plugin version (Settings → Community plugins). For errors, open View → Toggle Developer Tools → Console and copy the lines that start with `Bullet Journal:`. They can contain file paths and task text, so remove anything private before sending. Screenshots help, but check that they don't show private notes. Give the channel: GitHub Issues with option A, otherwise the chat you share with testers. With option A, say that issues are public and need a GitHub account.
 - [ ] **Commit.** `docs: tester guide`
 
 ---
@@ -81,7 +81,7 @@ Add these sections above Development:
 ### Task 5: Dry run and first release
 
 - [ ] Ask each tester which OS they use. If anyone is on Windows, run the Windows check from Phase 9 Task 4 before sending them the link.
-- [ ] `npm version minor` (to `0.2.0`), add its CHANGELOG section, push the commit and the tag. The release has all three files.
+- [ ] Add the `0.2.0` CHANGELOG section and commit it, because the release notes come from the tagged commit. Then run `npm version minor` (to `0.2.0`) and push the commits and the tag. The release has all three files.
 - [ ] In a fresh vault, not `test-vault`, install through BRAT exactly as the tester guide says. The plugin installs and enables. Copy two daily notes from `test-vault` into the fresh vault, set the start date to before them, and run Open today and a review with every choice. No errors appear in the console.
 - [ ] Release `0.2.1` with a one-line change. "BRAT: Check for updates" installs it, and Settings → Community plugins shows `0.2.1`.
 - [ ] Send testers the README link.
