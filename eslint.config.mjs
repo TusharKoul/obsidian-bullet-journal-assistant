@@ -13,14 +13,6 @@ export default defineConfig([
       },
     },
   },
-  {
-    files: ['src/plugin/settings.ts'],
-    rules: {
-      // Wants Obsidian 1.13's getSettingDefinitions(). Older versions would still need display(), so every
-      // setting would be described twice. See docs/backlog.md.
-      'obsidianmd/settings-tab/prefer-setting-definitions': 'off',
-    },
-  },
   // The `obsidian` package has only types, so tests can't get `moment` from it.
   // Why we keep moment: docs/decisions.md.
   {

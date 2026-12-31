@@ -36,7 +36,7 @@ Run phases in order, except that Phase 8 needs only Phases 1–4 and comes next.
 
 ## Global Constraints
 
-- Desktop only: `manifest.json` `"isDesktopOnly": true`, `"minAppVersion": "1.4.0"`, `"id": "bullet-journal-assistant"`, `"name": "Bullet Journal Assistant"`.
+- Desktop only: `manifest.json` `"isDesktopOnly": true`, `"minAppVersion": "1.13.0"`, `"id": "bullet-journal-assistant"`, `"name": "Bullet Journal Assistant"`.
 - `src/core/**` must never import `obsidian` (enforced by `tests/core/boundary.test.ts`).
 - No network calls anywhere.
 - Plain markdown only. Never write anything that needs the plugin to read.

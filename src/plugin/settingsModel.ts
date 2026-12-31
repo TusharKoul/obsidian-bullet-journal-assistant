@@ -75,6 +75,38 @@ export function mergeSettings(saved: unknown): BujoSettings {
   return out;
 }
 
+/** A row in the settings tab: a settings key, or one entry of templateOverrides. */
+export type ControlKey = Exclude<keyof BujoSettings, 'templateOverrides'> | `templateOverrides.${TemplateKind}`;
+
+const templateKind = (key: ControlKey): TemplateKind | null =>
+  key.startsWith('templateOverrides.') ? (key.slice('templateOverrides.'.length) as TemplateKind) : null;
+
+export const splitList = (v: string): string[] => v.split(',').map((s) => s.trim()).filter((s) => s !== '');
+
+/** The value a settings row shows: a boolean for toggles, text for everything else. */
+export function readControl(s: BujoSettings, key: ControlKey): string | boolean {
+  const kind = templateKind(key);
+  if (kind) return s.templateOverrides[kind];
+  const v = s[key as keyof Omit<BujoSettings, 'templateOverrides'>];
+  if (typeof v === 'boolean') return v;
+  return Array.isArray(v) ? v.join(', ') : String(v ?? '');
+}
+
+/** Stores what the user entered in a settings row. The row has already rejected invalid input. */
+export function writeControl(s: BujoSettings, key: ControlKey, value: string | boolean): void {
+  const target = s as unknown as Record<string, unknown>;
+  if (typeof value === 'boolean') {
+    target[key] = value;
+    return;
+  }
+  const v = value.trim();
+  const kind = templateKind(key);
+  if (kind) s.templateOverrides[kind] = v;
+  else if (key === 'projectTasksHeadings' || key === 'importDateFormats') s[key] = splitList(v);
+  else if (key === 'revisitDelayDays') s.revisitDelayDays = Number(v);
+  else target[key] = v === '' ? DEFAULT_SETTINGS[key as keyof BujoSettings] : v;
+}
+
 /** '' → null; a bare name resolves inside the templates folder; '.md' is added if missing. */
 export function resolveTemplatePath(override: string, templatesFolder: string): string | null {
   const o = override.trim();

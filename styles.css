@@ -76,11 +76,6 @@ li[data-task="-"] > input.task-list-item-checkbox:checked::after,
   color: var(--text-faint);
 }
 
-/* Settings tab: invalid start date. */
-input.bujo-invalid {
-  border-color: var(--text-error);
-}
-
 /* Name prompt, such as "New project". */
 input.bujo-name-input {
   width: 100%;
