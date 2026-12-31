@@ -81,6 +81,11 @@ input.bujo-invalid {
   border-color: var(--text-error);
 }
 
+/* Name prompt, such as "New project". */
+input.bujo-name-input {
+  width: 100%;
+}
+
 /* Block IDs (^t7k2m): reading view already hides them. In Live Preview, hide them except on the line
    being edited, so they're out of the way but you can still see (and avoid deleting) them while typing. */
 .markdown-source-view.is-live-preview .cm-line:not(.cm-active) .cm-blockid {

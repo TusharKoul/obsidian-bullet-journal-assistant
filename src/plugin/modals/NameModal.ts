@@ -10,7 +10,6 @@ export class NameModal extends Modal {
     this.titleEl.setText(this.heading);
     const input = this.contentEl.createEl('input', { type: 'text', attr: { placeholder: this.placeholder } });
     input.addClass('bujo-name-input');
-    input.style.width = '100%';
     const submit = () => {
       const value = input.value;
       this.close();

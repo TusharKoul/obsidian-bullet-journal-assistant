@@ -15,9 +15,12 @@ Design: [docs/superpowers/specs/2026-11-21-bullet-journal-design.md](docs/superp
 
 ## Development
 
+Needs Node 26.15.1 or later. `nvm install` reads `.nvmrc` and gets the newest 26.x.
+
 ```
 npm install
 npm test
+npm run lint
 npm run build && npm run install-vault   # copies the build into test-vault
 npm run reload                           # build + install + reload in running Obsidian (needs the Obsidian CLI)
 npm run reload:watch                     # same, re-run on every change to src/, styles.css or manifest.json

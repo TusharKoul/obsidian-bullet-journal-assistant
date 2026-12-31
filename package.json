@@ -11,16 +11,22 @@
     "test": "vitest run",
     "install-vault": "node scripts/install.mjs",
     "reload": "node scripts/reload.mjs",
-    "reload:watch": "node scripts/reload.mjs --watch"
+    "reload:watch": "node scripts/reload.mjs --watch",
+    "lint": "eslint . --max-warnings 0"
   },
   "license": "MIT",
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "builtin-modules": "^5.5.0",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "moment": "^2.31.0",
     "obsidian": "^1.14.4",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.1"
+  },
+  "engines": {
+    "node": ">=26.15.1"
   }
 }
