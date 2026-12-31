@@ -12,7 +12,8 @@
     "install-vault": "node scripts/install.mjs",
     "reload": "node scripts/reload.mjs",
     "reload:watch": "node scripts/reload.mjs --watch",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "version": "node scripts/version-bump.mjs"
   },
   "license": "MIT",
   "devDependencies": {

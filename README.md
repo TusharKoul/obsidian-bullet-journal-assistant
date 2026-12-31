@@ -26,4 +26,10 @@ npm run reload                           # build + install + reload in running O
 npm run reload:watch                     # same, re-run on every change to src/, styles.css or manifest.json
 ```
 
+### Releasing
+
+1. On an up-to-date `main`, add a `## x.y.z` section to the top of [CHANGELOG.md](CHANGELOG.md), written for testers, and commit it. It becomes the release notes.
+2. Run `npm version minor` (or `patch`). It updates `package.json`, `manifest.json` and `versions.json`, commits them and creates the tag.
+3. Run `git push --follow-tags`. The tag starts the [release workflow](.github/workflows/release.yml), which publishes the GitHub release.
+
 See [test-vault/README.md](test-vault/README.md) for setting up the test vault and the Obsidian CLI.

@@ -44,10 +44,10 @@ Moved from Phase 9 Task 5, because testers can only install from a GitHub releas
 - Modify: `package.json`
 
 **Steps:**
-- [ ] **Version bump** (`scripts/version-bump.mjs`, run by `npm version`'s `version` hook): copies `package.json`'s version into `manifest.json`, adds `"<version>": "<minAppVersion>"` to `versions.json` and stages both. Versions are `x.y.z` with no `v` prefix, because Obsidian and BRAT match the tag to `manifest.json`. Set `tag-version-prefix=""` in `.npmrc`.
-- [ ] **Release** (`release.yml`): on a pushed tag `*.*.*`, set up Node 24 with `actions/setup-node`, run `npm ci`, `npm test` and `npm run build`, then create a GitHub release with `main.js`, `manifest.json` and `styles.css` attached. The release notes are the tag's `CHANGELOG.md` section. Don't mark releases as pre-releases; BRAT tracks the latest normal release.
-- [ ] **CHANGELOG.md**: one section per version, newest first, written for testers ("Future tasks now come back at the start of their month").
-- [ ] **Commit.** `chore: version bump script and release workflow`
+- [x] **Version bump** (`scripts/version-bump.mjs`, run by `npm version`'s `version` hook): copies `package.json`'s version into `manifest.json`, adds `"<version>": "<minAppVersion>"` to `versions.json` and stages both. Versions are `x.y.z` with no `v` prefix, because Obsidian and BRAT match the tag to `manifest.json`. Set `tag-version-prefix=""` in `.npmrc`.
+- [x] **Release** (`release.yml`): on a pushed `x.y.z` tag, set up Node from `.nvmrc` with `actions/setup-node`, run `npm ci`, `npm run lint`, `npm test` and `npm run build`, then create a GitHub release with `main.js`, `manifest.json` and `styles.css` attached. The release notes are the tag's `CHANGELOG.md` section. Don't mark releases as pre-releases; BRAT tracks the latest normal release.
+- [x] **CHANGELOG.md**: one `## x.y.z` section per version, newest first, written for testers ("Future tasks now come back at the start of their month").
+- [x] **Commit.** `chore: version bump script and release workflow`
 
 ---
 
