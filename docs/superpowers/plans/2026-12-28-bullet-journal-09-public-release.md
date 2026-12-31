@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phase 8 (the dogfood release). Tasks 1–3 don't depend on Phases 5–7. Task 6 runs last, after every phase you plan to ship.
+> Read `2026-11-21-bullet-journal-00-master.md` first. Requires Phase 8 (the dogfood release). Tasks 1–3 don't depend on Phases 5–7. Task 7 runs last, after every phase you plan to ship.
 
 **Goal:** When something goes wrong, the user sees what failed and can report it as a GitHub issue. The plugin starts fast in a large vault, works on Windows and alongside common plugins, passes the community directory's lint, and is listed in the directory.
 
 **Architecture:** A pure core function builds a link to GitHub's new-issue page with the details filled in. A "Report a problem" command and a "Report" button on failure Notices open that link in the user's browser. The user finishes the issue there and submits it from their own GitHub account. The plugin makes no network calls and keeps no logs.
 
-**Tech Stack:** as Phase 1, plus GitHub Actions, `eslint` 9 with `eslint-plugin-obsidianmd`, and `typescript-eslint` 8.
+**Tech Stack:** as Phase 1, plus GitHub Actions, `eslint` 9 with `eslint-plugin-obsidianmd`, `typescript-eslint` 8, and WebdriverIO with `wdio-obsidian-service` and `@wdio/visual-service`.
 
 **Privacy rule (new global constraint):** reports never contain task text or note content. They hold the error, the plugin and Obsidian versions and the OS. An error can include a file path. GitHub receives the prefilled text when the page opens, and the issue is public once submitted if the repository is public.
 
@@ -110,7 +110,36 @@ Moved from the backlog: "Pin the Node version and move to Node 26."
 
 ---
 
-### Task 6: Community directory submission (only if publishing)
+### Task 6: End-to-end and visual checks in CI
+
+Moved from the backlog: "Add automated end-to-end tests against `test-vault` with `wdio-obsidian-service`." Needs only the CI workflow (`ci.yml`), so it can run before Phase 5.
+
+Today every "Manual check" is done by hand, and nothing notices when a change alters how the plugin looks. [`wdio-obsidian-service`](https://github.com/jesse-r-s-hines/wdio-obsidian-service) (WebdriverIO) downloads Obsidian and opens a fresh copy of a vault with the plugin installed. End-to-end specs check what the plugin does. Visual specs in the same suite compare screenshots with committed baseline images, using [`@wdio/visual-service`](https://webdriver.io/docs/visual-testing).
+
+**Files:**
+- Create: `wdio.conf.mts`, `e2e/tsconfig.json`, `e2e/openToday.e2e.ts`, `e2e/dailyReview.e2e.ts`, `e2e/visual.e2e.ts`, `e2e/baselines/*.png`
+- Modify: `package.json`, `package-lock.json`, `.github/workflows/ci.yml`, `.gitignore` (`.obsidian-cache/` and the screenshot output folder), `README.md`, `.agents/skills/pr-screenshots/SKILL.md`
+
+**Setup rules:**
+- **Pin Obsidian.** Set exact `appVersion` and `installerVersion` values in `wdio.conf.mts`, not `latest`, so an Obsidian release can't change the screenshots. Upgrade them in their own PR, together with the baselines.
+- **Fix the date.** The review and today's note depend on the current date. Before each spec acts, make Obsidian's `moment` return a fixed local noon just after the dates of the `test-vault` notes, for example by overriding `moment.now`. Don't add a test-only setting to the plugin.
+- **Set the start date.** On first load the plugin sets `startDate` to today, and the review ignores older notes. Give the test vault's plugin settings a `startDate` before its oldest daily note, or the review finds nothing.
+- **Keep the types apart.** Mocha's globals clash with Vitest's, so `e2e/` has its own `tsconfig.json`. `npm run test:e2e` type-checks it, builds the plugin and runs WebdriverIO. `npm test` stays unit tests only.
+
+**Steps:**
+- [ ] **First end-to-end spec.** "Open today" creates `Journal/Daily/<today>.md`, in the configured filename format, from the template and opens it. Run it locally with `npm run test:e2e`.
+- [ ] **Daily review spec.** Turn Phase 3's manual checks into specs: Apply updates the source line and the destination note, and Cancel changes nothing. Later phases add specs for their own manual checks (monthly review, completion sync, import).
+- [ ] **CI job.** Add a separate `e2e` job to `ci.yml` on `ubuntu-latest` that runs `npm ci` and then `npm run test:e2e` under a virtual display (`xvfb`). Cache `.obsidian-cache/` by the pinned versions. On failure, upload the actual, baseline and diff images as an artifact.
+- [ ] **One visual check first.** Compare the review modal with its baseline. Turn on `disableCSSAnimation` and `disableBlinkingCursor`, and fix the window size and the theme. Set `autoSaveBaseline: false`: it defaults to `true`, which makes a check with no baseline pass. Re-run the CI job 5 times on the same commit; all runs must pass before you add more states.
+- [ ] **Remaining visual states:** the review modal with a date picker showing and with a validation error, the New project modal, the Rename daily notes modal with a skipped note, and the settings tab. Open each through the plugin's own commands and settings. Add a dev-only command that opens modals with fake data only if a state can't be reached that way.
+- [ ] **Baselines come from CI.** Fonts render differently on macOS, so skip the visual specs outside Linux CI. For an intended UI change, download the images from the failed run's artifact, check them, and commit them to `e2e/baselines/` in the same PR. Document this in the README and the `pr-screenshots` skill.
+- [ ] **Prove it catches a diff.** On a throwaway branch, change the review modal's padding in `styles.css` → the `e2e` job fails and its artifact shows the difference.
+- [ ] **Block merges.** Make the `e2e` job a required check on `main`. GitHub needs a paid plan for this while the repository is private; it's free once it's public.
+- [ ] **Commit.** `test: end-to-end and visual checks in CI`
+
+---
+
+### Task 7: Community directory submission (only if publishing)
 
 Run this after the last phase you want in the first public version. Skip it if the plugin stays a BRAT install for personal and work use.
 
@@ -127,4 +156,3 @@ Run this after the last phase you want in the first public version. Skip it if t
 
 - **Undo last review.** It needs a design decision first. Reverting an "insert" means deleting lines the plugin wrote, which `EditOp` can't express today, and the master plan never deletes lines. Write a short spec before planning it.
 - **Settings schema versions.** No setting has changed shape yet. When one does, treat a missing version as version 0 and migrate from there.
-- **End-to-end tests** stay in `docs/backlog.md`. They're useful before Phase 5 and don't need to wait for this phase.
