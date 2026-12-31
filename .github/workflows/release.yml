@@ -1,27 +1,55 @@
 name: Release
 
-# `npm version` creates the tag. It has no `v` prefix, because Obsidian and BRAT match it to
-# the version in manifest.json.
+# Publishes the version in manifest.json once it is on main, has a CHANGELOG.md section and
+# isn't released yet. Other pushes to main publish nothing.
 on:
   push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
+    branches: [main]
 
 permissions:
-  contents: write
+  contents: read
+
+# Two quick merges must not publish the same version twice.
+concurrency: release
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      notes: ${{ steps.check.outputs.notes }}
     steps:
       - uses: actions/checkout@v7
-      - name: Get release notes from CHANGELOG.md
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          awk -v version="$GITHUB_REF_NAME" '/^## / { found = ($2 == version); next } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
-            echo "::error::CHANGELOG.md has no notes under '## $GITHUB_REF_NAME'"
-            exit 1
+          version=$(jq -r .version manifest.json)
+          if gh release view "$version" > /dev/null 2>&1; then
+            echo "$version is already released."
+            exit 0
           fi
+          notes=$(awk -v version="$version" '/^## / { found = ($2 == version); next } found' CHANGELOG.md)
+          if [ -z "$notes" ]; then
+            echo "::warning::Not releasing $version: CHANGELOG.md has no notes under '## $version'."
+            exit 0
+          fi
+          delimiter=$(openssl rand -hex 16)
+          {
+            echo "version=$version"
+            echo "notes<<$delimiter"
+            echo "$notes"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -31,7 +59,10 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - name: Create the GitHub release
+      # The tag has no `v` prefix, because Obsidian and BRAT match it to the version in manifest.json.
+      - name: Create the tag and GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          VERSION: ${{ needs.check.outputs.version }}
+          NOTES: ${{ needs.check.outputs.notes }}
+        run: gh release create "$VERSION" main.js manifest.json styles.css --target "$GITHUB_SHA" --title "$VERSION" --notes "$NOTES"
