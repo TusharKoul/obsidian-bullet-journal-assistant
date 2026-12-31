@@ -22,6 +22,7 @@ export default defineConfig([
     },
   },
   // The `obsidian` package has only types, so tests can't get `moment` from it.
+  // Why we keep moment: Decision 13 in docs/superpowers/plans/2026-11-21-bullet-journal-00-master.md.
   {
     files: ['tests/support/momentFormatter.ts'],
     rules: { '@typescript-eslint/no-restricted-imports': 'off' },
