@@ -26,7 +26,7 @@
 - Modify: `src/plugin/settings.ts`, `README.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-05-monthly-review.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-06-completion-sync.md`, `docs/superpowers/plans/2026-11-21-bullet-journal-07-import.md`
 
 **Steps:**
-- [ ] Keep the "Run monthly review automatically" and "Completion sync" toggles and the "Import filename formats" field in the settings tab, but disable them (`setDisabled(true)`) and put `[WIP]` before each name, e.g. "[WIP] Completion sync". None of them does anything yet.
+- [ ] Keep the "Run monthly review automatically" and "Completion sync" toggles and the "Import filename formats" field in the settings tab, but disable them (`disabled: true` on each `control`) and put `[WIP]` before each name, e.g. "[WIP] Completion sync". None of them does anything yet.
 - [ ] Show both disabled toggles as off. They default to on, which would look like the feature is running. Change only what's displayed: the saved values and the defaults in `settingsModel.ts` stay the same, so each feature is on by default when its phase lands.
 - [ ] In Phase 5 Task 3, Phase 6 Task 2 and Phase 7 Task 2, add `src/plugin/settings.ts` to the files, with the step "enable the setting, show its saved value and remove its [WIP] label".
 - [ ] README: mark all three as [WIP] in the Settings line.

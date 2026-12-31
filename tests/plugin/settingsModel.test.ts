@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, mergeSettings, resolveTemplatePath } from '../../src/plugin/settingsModel';
+import { DEFAULT_SETTINGS, mergeSettings, readControl, resolveTemplatePath, writeControl } from '../../src/plugin/settingsModel';
 
 test('defaults when nothing saved', () => expect(mergeSettings(undefined)).toEqual(DEFAULT_SETTINGS));
 test('keeps saved values and fills new keys', () => {
@@ -28,4 +28,29 @@ test('resolveTemplatePath', () => {
 test('a saved startDate that is not an ISO date is dropped', () => {
   expect(mergeSettings({ startDate: '21/11/2026' }).startDate).toBeNull();
   expect(mergeSettings({ startDate: '2026-02-30' }).startDate).toBeNull();
+});
+test('settings rows show stored values as text, except toggles', () => {
+  const s = mergeSettings({ templateOverrides: { monthly: 'T/month.md' }, completionSync: false });
+  expect(readControl(s, 'projectTasksHeadings')).toBe('Tasks, Todos');
+  expect(readControl(s, 'revisitDelayDays')).toBe('7');
+  expect(readControl(s, 'templateOverrides.monthly')).toBe('T/month.md');
+  expect(readControl(s, 'startDate')).toBe('');
+  expect(readControl(s, 'completionSync')).toBe(false);
+});
+test('settings rows store entered text in the shape each setting has', () => {
+  const s = mergeSettings({ dailyFolder: 'Days' });
+  writeControl(s, 'monthlyFolder', ' Months ');
+  writeControl(s, 'dailyFolder', '  ');
+  writeControl(s, 'importDateFormats', 'YYYY-MM-DD, , D MMM YYYY ');
+  writeControl(s, 'revisitDelayDays', ' 14 ');
+  writeControl(s, 'templateOverrides.project', ' P ');
+  writeControl(s, 'autoMonthlyReview', false);
+  expect(s).toEqual({
+    ...DEFAULT_SETTINGS,
+    monthlyFolder: 'Months',
+    importDateFormats: ['YYYY-MM-DD', 'D MMM YYYY'],
+    revisitDelayDays: 14,
+    templateOverrides: { daily: '', monthly: '', future: '', project: 'P' },
+    autoMonthlyReview: false,
+  });
 });
