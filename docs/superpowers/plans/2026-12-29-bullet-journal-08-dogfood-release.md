@@ -53,10 +53,15 @@ Moved from Phase 9 Task 5, because testers can only install from a GitHub releas
 
 ### Task 3: Decide how testers download it
 
-The repository is private, and BRAT downloads from GitHub releases. Pick one and record it here.
+The repository is private, and BRAT downloads from GitHub releases.
 
-- [ ] **Decision:**
-  - **A. Make the repository public** (recommended). Testers paste the repo URL into BRAT and nothing else. First add the MIT `LICENSE` (moved from Phase 9 Task 5; `package.json` already says MIT), and check that the history holds nothing private, such as real journal entries in `test-vault/`.
+- [x] **Decision (2026-12-31): A, make the repository public.** B and C are kept for reference.
+- [x] Add the MIT `LICENSE` (moved from Phase 9 Task 5).
+- [x] Check that the history holds nothing private, such as real journal entries in `test-vault/`.
+- [ ] Once the `LICENSE` is on `main`, change the repository's visibility to public.
+
+Options considered:
+  - **A. Make the repository public** (chosen). Testers paste the repo URL into BRAT and nothing else.
   - **B. Keep it private.** Create a fine-grained token limited to this repository with read-only Contents access, and give it to each tester to paste into BRAT. BRAT's docs call private repositories experimental, and BRAT has had bugs downloading release files from them, so Task 5's dry run must use this path. Tokens expire, so note the renewal date.
   - **C. Skip BRAT.** Send testers the three release files to copy into `.obsidian/plugins/bullet-journal-assistant/`. Updates are manual, so testers will fall behind.
 
