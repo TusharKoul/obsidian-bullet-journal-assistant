@@ -90,6 +90,7 @@ Add these sections above Development:
 - [ ] On a branch, run `npm version minor` (to `0.2.0`) and add the `0.2.0` CHANGELOG section. Open a pull request and merge it. The release has all three files.
 - [ ] In a fresh vault, not `test-vault`, install through BRAT exactly as the tester guide says. The plugin installs and enables. Copy two daily notes from `test-vault` into the fresh vault, set the start date to before them, and run Open today and a review with every choice. No errors appear in the console.
 - [ ] Release `0.2.1` with a one-line change. "BRAT: Check for updates" installs it, and Settings → Community plugins shows `0.2.1`.
+- [ ] Install it on your work computer by following the tester guide, and journal with it there. Fix anything that blocks you before inviting testers.
 - [ ] Send testers the README link.
 - [ ] **Commit.** (if anything changed)
 
