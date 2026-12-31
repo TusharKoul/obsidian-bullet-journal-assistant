@@ -1,6 +1,6 @@
 # Agent guidance
 
-An Obsidian plugin for bullet journaling. See [README.md](README.md) for what it does and [docs/superpowers/specs/](docs/superpowers/specs/) for the design.
+An Obsidian plugin for bullet journaling. See [README.md](README.md) for what it does and [docs/superpowers/specs/](docs/superpowers/specs/) for the design. Read [docs/decisions.md](docs/decisions.md) before changing a library, tool or how we release, and add an entry when we settle a new one.
 
 ## Layout
 
