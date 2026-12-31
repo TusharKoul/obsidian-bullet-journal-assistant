@@ -1,7 +1,7 @@
 {
   "id": "bullet-journal-assistant",
   "name": "Bullet Journal Assistant",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.13.0",
   "description": "Bullet Journal workflow: one-click daily notes, guided daily and monthly migration, a future log, project awareness and completion sync.",
   "author": "tusharkoul",

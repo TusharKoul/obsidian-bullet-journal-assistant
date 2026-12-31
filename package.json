@@ -1,6 +1,6 @@
 {
   "name": "obsidian-bullet-journal-assistant",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bullet Journal workflow for Obsidian: daily notes, guided migration, future log, projects and completion sync.",
   "main": "main.js",
   "private": true,
