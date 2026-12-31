@@ -62,11 +62,11 @@ test('done keeps a foreign block id', () => {
   const c = tasksFromNote({ path: 'D/2026-11-20.md', date: '2026-11-20', content: s }, false)[0]!;
   expect(applyOps(s, planMigration(s, c, { kind: 'done' }, ctx()).edits[0]!.ops)).toBe('- [x] call ^abc-1\n');
 });
-test('drop marks [-]', () => expect(planMigration(src, cand(4), { kind: 'drop' }, ctx()).edits.at(-1)!.ops[0]).toMatchObject({ text: '- [-] bank ^t9999' }));
+test('drop marks [-]', () => expect(planMigration(src, cand(4), { kind: 'drop' }, ctx()).edits.slice(-1)[0]!.ops[0]).toMatchObject({ text: '- [-] bank ^t9999' }));
 test('skip returns no edits', () => expect(planMigration(src, cand(4), { kind: 'skip' }, ctx())).toEqual({ edits: [] }));
 test('destination edits precede source edits', () => {
   for (const d of [{ kind: 'month', revisit: '2026-11-28' }, { kind: 'future', month: '2027-01' }] as const)
-    expect(planMigration(src, cand(4), d, ctx()).edits.at(-1)!.path).toBe('D/2026-11-20.md');
+    expect(planMigration(src, cand(4), d, ctx()).edits.slice(-1)[0]!.path).toBe('D/2026-11-20.md');
 });
 test('throws when the source line changed', () =>
   expect(() => planMigration(src.replace('bank', 'bank!'), cand(4), { kind: 'today' }, ctx())).toThrow(EditConflictError));
