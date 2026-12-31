@@ -47,7 +47,7 @@ export class ProjectResolver {
     return this.app.vault.getMarkdownFiles()
       .filter((f) => this.isProjectFile(f))
       .filter((f) => {
-        const status = this.app.metadataCache.getFileCache(f)?.frontmatter?.status;
+        const status: unknown = this.app.metadataCache.getFileCache(f)?.frontmatter?.status;
         return status === undefined || status === null || status === 'active';
       })
       .sort((a, b) => a.basename.localeCompare(b.basename) || a.path.localeCompare(b.path))

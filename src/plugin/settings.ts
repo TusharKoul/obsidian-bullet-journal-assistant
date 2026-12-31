@@ -131,6 +131,6 @@ export class BujoSettingTab extends PluginSettingTab {
   }
 
   private defaultOf(key: StringKey): string {
-    return (this.plugin.defaults as BujoSettings)[key] as string;
+    return this.plugin.defaults[key];
   }
 }

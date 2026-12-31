@@ -19,7 +19,7 @@ test('subtasks under a closed subtask are not copied', () => {
 });
 test('month: inserts under Tasks with revisit, creating the log', () => {
   const p = planMigration(src, cand(4), { kind: 'month', revisit: '2026-11-28' }, ctx());
-  expect(p.edits[0]).toMatchObject({ path: 'M/2026-11.md', createIfMissing: expect.any(String),
+  expect(p.edits[0]).toMatchObject({ path: 'M/2026-11.md', createIfMissing: expect.any(String) as string,
     ops: [{ kind: 'insertItems', headings: ['Tasks'], chain: [], lines: ['- [ ] bank [revisit:: 2026-11-28] ^t9999'] }] });
 });
 test('month: a task already in the monthly log only changes its revisit date', () => {

@@ -34,7 +34,7 @@ export const DEFAULT_SETTINGS: BujoSettings = Object.freeze({
   importDateFormats: Object.freeze(['YYYY-MM-DD']) as unknown as string[],
   autoMonthlyReview: true,
   completionSync: true,
-}) as BujoSettings;
+});
 
 function freshDefaults(): BujoSettings {
   return {
@@ -60,7 +60,7 @@ export function mergeSettings(saved: unknown): BujoSettings {
     if (key === 'templateOverrides') {
       if (!isRecord(v)) continue;
       for (const k of Object.keys(out.templateOverrides) as TemplateKind[]) {
-        if (typeof v[k] === 'string') out.templateOverrides[k] = v[k] as string;
+        if (typeof v[k] === 'string') out.templateOverrides[k] = v[k];
       }
     } else if (key === 'startDate') {
       if (v === null || (typeof v === 'string' && isIsoDate(v))) out.startDate = v;

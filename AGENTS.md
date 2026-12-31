@@ -13,6 +13,7 @@ An Obsidian plugin for bullet journaling. See [README.md](README.md) for what it
 
 ```
 npm test              # unit tests
+npm run lint          # ESLint with Obsidian's plugin rules; warnings fail too
 npm run build         # type-check and bundle
 npm run reload        # build, install into test-vault and reload in the running Obsidian
 ```
