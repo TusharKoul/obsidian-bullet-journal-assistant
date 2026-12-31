@@ -16,7 +16,8 @@ export default defineConfig([
   {
     files: ['src/plugin/settings.ts'],
     rules: {
-      // Needs Obsidian 1.13's declarative settings API; manifest.json supports older versions.
+      // Wants Obsidian 1.13's getSettingDefinitions(). Older versions would still need display(), so every
+      // setting would be described twice. See docs/backlog.md.
       'obsidianmd/settings-tab/prefer-setting-definitions': 'off',
     },
   },
