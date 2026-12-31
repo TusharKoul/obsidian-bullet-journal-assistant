@@ -55,10 +55,15 @@ Moved from Phase 9 Task 5, because testers can only install from a GitHub releas
 
 The repository is private, and BRAT downloads from GitHub releases.
 
-- [x] **Decision (2026-12-31): make the repository public.** The reasons and the other options are in [docs/decisions.md](../../decisions.md).
+- [x] **Decision (2026-12-31): A, make the repository public.** B and C are kept for reference.
 - [x] Add the MIT `LICENSE` (moved from Phase 9 Task 5).
 - [x] Check that the history holds nothing private, such as real journal entries in `test-vault/`.
 - [ ] Once the `LICENSE` is on `main`, change the repository's visibility to public.
+
+Options considered:
+  - **A. Make the repository public** (chosen). Testers paste the repo URL into BRAT and nothing else.
+  - **B. Keep it private.** Create a fine-grained token limited to this repository with read-only Contents access, and give it to each tester to paste into BRAT. BRAT's docs call private repositories experimental, and BRAT has had bugs downloading release files from them, so Task 5's dry run must use this path. Tokens expire, so note the renewal date.
+  - **C. Skip BRAT.** Send testers the three release files to copy into `.obsidian/plugins/bullet-journal-assistant/`. Updates are manual, so testers will fall behind.
 
 ---
 
@@ -68,12 +73,12 @@ The repository is private, and BRAT downloads from GitHub releases.
 - Modify: `README.md`
 
 Add these sections above Development:
-- [ ] **Install with BRAT:** install BRAT from Community plugins, run "BRAT: Add a beta plugin for testing", paste the repo URL, keep "Enable after installing" on. Keep BRAT's "Auto-update plugins at startup" on to get new versions.
+- [ ] **Install with BRAT:** install BRAT from Community plugins, run "BRAT: Add a beta plugin for testing", paste the repo URL, keep "Enable after installing" on. With Task 3 option B, first add the token in BRAT's settings. Keep BRAT's "Auto-update plugins at startup" on to get new versions.
 - [ ] **Before you start:** back up the vault (or use Obsidian Sync or git history). The plugin adds lines to your notes and changes a task's marker, block ID and revisit date. It never deletes a line. It's desktop only. If Obsidian's core Daily notes plugin is on, its button creates notes in a different folder; use the Bullet Journal ribbon button or turn off Daily notes.
 - [ ] **Getting started:** what the start date does, the default folders, Open today, and Review unresolved tasks.
 - [ ] **Check by hand each month:** there's no monthly review yet, so on the 1st, open last month's log (`Journal/Monthly/YYYY-MM.md`) and `Journal/Future Log.md`, and cut and paste the tasks you still want into today's note. When you choose "This month", pick a revisit date before the month ends. The default is 7 days ahead, so in the last week of a month it lands in the next month and the task won't come back.
 - [ ] **Not in this version:** the monthly review, completion sync, importing old notes, and untested setups (Windows, Templater, Periodic Notes, themes with custom checkboxes).
-- [ ] **Reporting a problem:** tell us what you did, what you expected and what happened, the Notice text, and the plugin version (Settings → Community plugins). For errors, open View → Toggle Developer Tools → Console and copy the lines that start with `Bullet Journal:`. They can contain file paths and task text, so remove anything private before sending. Screenshots help, but check that they don't show private notes. Give the channel, GitHub Issues, and say that issues are public and need a GitHub account.
+- [ ] **Reporting a problem:** tell us what you did, what you expected and what happened, the Notice text, and the plugin version (Settings → Community plugins). For errors, open View → Toggle Developer Tools → Console and copy the lines that start with `Bullet Journal:`. They can contain file paths and task text, so remove anything private before sending. Screenshots help, but check that they don't show private notes. Give the channel: GitHub Issues with option A, otherwise the chat you share with testers. With option A, say that issues are public and need a GitHub account.
 - [ ] **Commit.** `docs: tester guide`
 
 ---
