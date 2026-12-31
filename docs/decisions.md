@@ -2,6 +2,16 @@
 
 Choices that affect the whole project and outlast any one plan, newest first. Each entry says what we chose, why, and when to reconsider. How the plugin should behave belongs in the [design spec](superpowers/specs/2026-11-21-bullet-journal-design.md) or a phase plan, not here.
 
+## Release when a version bump merges, not when a tag is pushed (2026-12-31)
+
+A pull request bumps the version and adds its changelog section. Merging it makes the release workflow create the tag and the GitHub release.
+
+- All changes reach `main` through pull requests, and we plan to block direct pushes. Tagging by hand needs a version commit pushed to `main`, and the tag can go through even when that commit is rejected.
+- The released code is always on `main` and has passed lint, tests and the build.
+- The cost is that merging a version bump publishes to testers straight away, with no later step to hold it back.
+
+**Reconsider** if we need to merge a version bump before we release it.
+
 ## Keep using `moment`, not `date-fns` (2026-12-31)
 
 The plugin uses the copy inside Obsidian, and only the tests load the `moment` package.

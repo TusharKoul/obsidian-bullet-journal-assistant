@@ -37,17 +37,18 @@
 
 ### Task 2: Version bump and release workflow
 
-Moved from Phase 9 Task 5, because testers can only install from a GitHub release.
+Moved from Phase 9 Task 5, because testers can only install from a GitHub release. Why a merge publishes: `docs/decisions.md`.
 
 **Files:**
-- Create: `.npmrc`, `scripts/version-bump.mjs`, `.github/workflows/release.yml`, `CHANGELOG.md`
+- Create: `.npmrc`, `scripts/version-bump.mjs`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `CHANGELOG.md`
 - Modify: `package.json`
 
 **Steps:**
-- [ ] **Version bump** (`scripts/version-bump.mjs`, run by `npm version`'s `version` hook): copies `package.json`'s version into `manifest.json`, adds `"<version>": "<minAppVersion>"` to `versions.json` and stages both. Versions are `x.y.z` with no `v` prefix, because Obsidian and BRAT match the tag to `manifest.json`. Set `tag-version-prefix=""` in `.npmrc`.
-- [ ] **Release** (`release.yml`): on a pushed tag `*.*.*`, set up Node 24 with `actions/setup-node`, run `npm ci`, `npm test` and `npm run build`, then create a GitHub release with `main.js`, `manifest.json` and `styles.css` attached. The release notes are the tag's `CHANGELOG.md` section. Don't mark releases as pre-releases; BRAT tracks the latest normal release.
-- [ ] **CHANGELOG.md**: one section per version, newest first, written for testers ("Future tasks now come back at the start of their month").
-- [ ] **Commit.** `chore: version bump script and release workflow`
+- [x] **Version bump** (`scripts/version-bump.mjs`, run by `npm version`'s `version` hook): copies `package.json`'s version into `manifest.json` and adds `"<version>": "<minAppVersion>"` to `versions.json`. Versions are `x.y.z` with no `v` prefix, because Obsidian and BRAT match the tag to `manifest.json`. Set `git-tag-version=false` in `.npmrc`, so the bump goes through a pull request.
+- [x] **CI** (`ci.yml`): on pull requests and pushes to `main`, set up Node from `.nvmrc`, then run `npm ci`, `npm run lint`, `npm test` and `npm run build`.
+- [x] **Release** (`release.yml`): on a push to `main`, stop unless the version in `manifest.json` has a `CHANGELOG.md` section and no release yet. Then set up Node from `.nvmrc` with `actions/setup-node`, run `npm ci`, `npm run lint`, `npm test` and `npm run build`, then create the tag and a GitHub release with `main.js`, `manifest.json` and `styles.css` attached. The release notes are the version's `CHANGELOG.md` section. Don't mark releases as pre-releases; BRAT tracks the latest normal release.
+- [x] **CHANGELOG.md**: one `## x.y.z` section per version, newest first, written for testers ("Future tasks now come back at the start of their month").
+- [x] **Commit.** `chore: version bump script and release workflow`
 
 ---
 
@@ -86,9 +87,10 @@ Add these sections above Development:
 ### Task 5: Dry run and first release
 
 - [ ] Ask each tester which OS they use. If anyone is on Windows, run the Windows check from Phase 9 Task 4 before sending them the link.
-- [ ] Add the `0.2.0` CHANGELOG section and commit it, because the release notes come from the tagged commit. Then run `npm version minor` (to `0.2.0`) and push the commits and the tag. The release has all three files.
+- [ ] On a branch, run `npm version minor` (to `0.2.0`) and add the `0.2.0` CHANGELOG section. Open a pull request and merge it. The release has all three files.
 - [ ] In a fresh vault, not `test-vault`, install through BRAT exactly as the tester guide says. The plugin installs and enables. Copy two daily notes from `test-vault` into the fresh vault, set the start date to before them, and run Open today and a review with every choice. No errors appear in the console.
 - [ ] Release `0.2.1` with a one-line change. "BRAT: Check for updates" installs it, and Settings → Community plugins shows `0.2.1`.
+- [ ] Install it on your work computer by following the tester guide, and journal with it there. Fix anything that blocks you before inviting testers.
 - [ ] Send testers the README link.
 - [ ] **Commit.** (if anything changed)
 

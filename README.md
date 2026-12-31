@@ -26,4 +26,10 @@ npm run reload                           # build + install + reload in running O
 npm run reload:watch                     # same, re-run on every change to src/, styles.css or manifest.json
 ```
 
+### Releasing
+
+1. On a branch, run `npm version minor` (or `patch`). It updates `package.json`, `package-lock.json`, `manifest.json` and `versions.json`, without a commit or tag.
+2. Add a `## x.y.z` section for that version to the top of [CHANGELOG.md](CHANGELOG.md), written for testers. It becomes the release notes.
+3. Commit, open a pull request and merge it. **Merging publishes to testers**: the [release workflow](.github/workflows/release.yml) creates the tag and the GitHub release. If the changelog section is missing, it publishes nothing until you merge one.
+
 See [test-vault/README.md](test-vault/README.md) for setting up the test vault and the Obsidian CLI.
